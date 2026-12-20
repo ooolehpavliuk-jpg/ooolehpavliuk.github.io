@@ -1,0 +1,2659 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ideal Language School — Leaflet Builder (Stage 6)</title>
+  <style>
+    /* ==========================================================================
+       DESIGN TOKENS & RESET
+       ========================================================================== */
+    :root {
+      --bg-page: #f1f5f9;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f8fafc;
+      --border-light: #e2e8f0;
+      --border-med: #cbd5e1;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --text-soft: #64748b;
+
+      /* Grammar Category Colors */
+      --cat1-accent: #dc2626;
+      --cat1-bg: #fef2f2;
+      --cat1-border: #fecaca;
+      --cat1-text: #991b1b;
+
+      --cat2-accent: #d97706;
+      --cat2-bg: #fffbeb;
+      --cat2-border: #fde68a;
+      --cat2-text: #92400e;
+
+      --cat3-accent: #2563eb;
+      --cat3-bg: #eff6ff;
+      --cat3-border: #bfdbfe;
+      --cat3-text: #1e40af;
+
+      --cat4-accent: #059669;
+      --cat4-bg: #ecfdf5;
+      --cat4-border: #a7f3d0;
+      --cat4-text: #065f46;
+
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 18px;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 6px 20px rgba(15, 23, 42, 0.08);
+      --shadow-lg: 0 20px 45px rgba(15, 23, 42, 0.14);
+
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: var(--font-sans);
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, textarea {
+      font-family: inherit;
+    }
+
+    /* ==========================================================================
+       STICKY TOP TOOLBAR
+       ========================================================================== */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border-light);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .topbar-inner {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 10px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #2563eb, #059669);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 15px;
+      flex-shrink: 0;
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.25);
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 1.02rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text-main);
+      line-height: 1.2;
+    }
+
+    .brand-sub {
+      margin: 0;
+      font-size: 0.74rem;
+      color: var(--text-soft);
+      font-weight: 600;
+    }
+
+    .toolbar-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Segmented Mode Switcher */
+    .segmented {
+      display: inline-flex;
+      background: #e2e8f0;
+      padding: 3px;
+      border-radius: 10px;
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      padding: 6px 12px;
+      font-size: 0.79rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .seg-btn.active {
+      background: #ffffff;
+      color: var(--text-main);
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12);
+    }
+
+    /* Dual-Preset Timer */
+    .timer-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #ffffff;
+      border: 1.5px solid var(--border-med);
+      border-radius: 10px;
+      padding: 3px 7px;
+      transition: all 0.2s ease;
+    }
+
+    .timer-box.timer-warn {
+      background: #fffbeb;
+      border-color: #f59e0b;
+      color: #92400e;
+    }
+
+    .timer-box.timer-done {
+      background: #fef2f2;
+      border-color: #ef4444;
+      color: #991b1b;
+      animation: timerPulse 1.2s infinite ease-in-out;
+    }
+
+    @keyframes timerPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.35); }
+      50% { box-shadow: 0 0 0 6px rgba(239, 68, 68, 0); }
+    }
+
+    .preset-btn {
+      border: none;
+      background: #f1f5f9;
+      color: var(--text-muted);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 4px 7px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .preset-btn.active {
+      background: #0f172a;
+      color: #ffffff;
+    }
+
+    .timer-readout {
+      font-variant-numeric: tabular-nums;
+      font-size: 0.88rem;
+      font-weight: 800;
+      min-width: 44px;
+      text-align: center;
+    }
+
+    .t-btn {
+      border: none;
+      background: #f1f5f9;
+      color: var(--text-main);
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .t-btn:hover { background: #e2e8f0; }
+    .t-btn.primary { background: #2563eb; color: #ffffff; }
+    .t-btn.primary:hover { background: #1d4ed8; }
+
+    /* Toolbar Action Buttons */
+    .tool-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      border: 1px solid var(--border-med);
+      background: #ffffff;
+      color: var(--text-main);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 6px 11px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tool-btn:hover {
+      background: #f8fafc;
+      border-color: #94a3b8;
+    }
+
+    .tool-btn.cheat {
+      background: #eff6ff;
+      border-color: #bfdbfe;
+      color: #1d4ed8;
+    }
+
+    .tool-btn.demo {
+      background: #fefce8;
+      border-color: #fde047;
+      color: #854d0e;
+    }
+
+    .tool-btn.print-btn {
+      background: #0f172a;
+      border-color: #0f172a;
+      color: #ffffff;
+    }
+
+    .tool-btn.print-btn:hover {
+      background: #1e293b;
+    }
+
+    .tool-btn.danger:hover {
+      background: #fef2f2;
+      border-color: #fca5a5;
+      color: #dc2626;
+    }
+
+    /* ==========================================================================
+       MISSION CHECKLIST BAR (BUILD MODE)
+       ========================================================================== */
+    .mission-wrap {
+      max-width: 1440px;
+      margin: 14px auto 0;
+      padding: 0 18px;
+    }
+
+    .mission-bar {
+      background: #ffffff;
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 10px 16px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .mission-items {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .m-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: #f1f5f9;
+      color: var(--text-muted);
+      border: 1px solid var(--border-light);
+      transition: all 0.2s ease;
+    }
+
+    .m-pill.done {
+      background: #ecfdf5;
+      border-color: #6ee7b7;
+      color: #065f46;
+    }
+
+    .m-pill.twist-done {
+      background: linear-gradient(90deg, #059669, #10b981);
+      border-color: #059669;
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(5, 150, 105, 0.25);
+    }
+
+    .cat-dots {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .c-dot {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      font-size: 10px;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: #e2e8f0;
+      color: #94a3b8;
+    }
+
+    .c-dot.ok-1 { background: var(--cat1-accent); color: #fff; }
+    .c-dot.ok-2 { background: var(--cat2-accent); color: #fff; }
+    .c-dot.ok-3 { background: var(--cat3-accent); color: #fff; }
+    .c-dot.ok-4 { background: var(--cat4-accent); color: #fff; }
+
+    /* ==========================================================================
+       MAIN WORKSPACE (SPLIT BUILD MODE vs CENTERED PITCH MODE)
+       ========================================================================== */
+    .workspace {
+      max-width: 1440px;
+      margin: 14px auto 48px;
+      padding: 0 18px;
+      display: grid;
+      grid-template-columns: minmax(380px, 47%) minmax(420px, 53%);
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 1020px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Pitch Mode Overrides */
+    body.pitch-mode .topbar,
+    body.pitch-mode .mission-wrap,
+    body.pitch-mode .editor-col {
+      display: none !important;
+    }
+
+    body.pitch-mode {
+      background: #e2e8f0;
+    }
+
+    body.pitch-mode .workspace {
+      grid-template-columns: 1fr;
+      max-width: 880px;
+      margin-top: 16px;
+    }
+
+    .pitch-bar {
+      display: none;
+      max-width: 880px;
+      margin: 14px auto 0;
+      padding: 10px 18px;
+      background: #0f172a;
+      color: #ffffff;
+      border-radius: var(--radius-md);
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: var(--shadow-md);
+    }
+
+    body.pitch-mode .pitch-bar {
+      display: flex;
+      flex-wrap: wrap;
+    }
+
+    .pitch-bar-title {
+      font-size: 0.88rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pitch-back-btn {
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 6px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .pitch-back-btn:hover {
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    /* ==========================================================================
+       LEFT PANEL: EDITOR CARDS
+       ========================================================================== */
+    .editor-col {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .ed-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      padding: 16px 18px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .ed-card-title {
+      margin: 0 0 12px;
+      font-size: 0.94rem;
+      font-weight: 800;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .field-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    @media (max-width: 600px) {
+      .field-grid { grid-template-columns: 1fr; }
+    }
+
+    .field-label {
+      display: block;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .text-input {
+      width: 100%;
+      border: 1.5px solid var(--border-med);
+      border-radius: var(--radius-sm);
+      padding: 8px 11px;
+      font-size: 0.88rem;
+      color: var(--text-main);
+      background: #ffffff;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .text-input:focus {
+      outline: none;
+      border-color: #2563eb;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.16);
+    }
+
+    /* Vibe Theme Pills */
+    .vibe-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .vibe-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1.5px solid var(--border-med);
+      background: #ffffff;
+      color: var(--text-main);
+      font-size: 0.77rem;
+      font-weight: 700;
+      padding: 6px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .vibe-pill:hover {
+      transform: translateY(-1px);
+    }
+
+    .vibe-pill.active {
+      border-color: #0f172a;
+      background: #0f172a;
+      color: #ffffff;
+    }
+
+    .vibe-swatch {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      border: 1px solid rgba(0, 0, 0, 0.18);
+    }
+
+    /* ==========================================================================
+       LOGO STUDIO (3 TABS)
+       ========================================================================== */
+    .studio-tabs {
+      display: flex;
+      gap: 6px;
+      border-bottom: 1px solid var(--border-light);
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+    }
+
+    .studio-tab {
+      border: 1px solid var(--border-light);
+      background: #f8fafc;
+      color: var(--text-muted);
+      font-size: 0.79rem;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .studio-tab.active {
+      background: #2563eb;
+      border-color: #2563eb;
+      color: #ffffff;
+    }
+
+    .studio-pane { display: none; }
+    .studio-pane.active { display: block; }
+
+    /* Badge Maker Controls */
+    .badge-row {
+      margin-bottom: 11px;
+    }
+
+    .shape-btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .shape-btn {
+      border: 1.5px solid var(--border-med);
+      background: #ffffff;
+      color: var(--text-muted);
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .shape-btn.active {
+      border-color: #2563eb;
+      background: #eff6ff;
+      color: #1d4ed8;
+    }
+
+    .icon-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+    }
+
+    @media (max-width: 520px) {
+      .icon-grid { grid-template-columns: repeat(5, 1fr); }
+    }
+
+    .icon-pick {
+      height: 40px;
+      border: 1.5px solid var(--border-light);
+      background: #f8fafc;
+      border-radius: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: #334155;
+      transition: all 0.14s ease;
+    }
+
+    .icon-pick:hover {
+      border-color: #94a3b8;
+      background: #ffffff;
+    }
+
+    .icon-pick.active {
+      border-color: #2563eb;
+      background: #eff6ff;
+      color: #2563eb;
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.18);
+    }
+
+    .icon-pick svg {
+      width: 22px;
+      height: 22px;
+    }
+
+    .color-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .swatch-group {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .swatch-btn {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 2px solid #ffffff;
+      box-shadow: 0 0 0 1px #cbd5e1;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .swatch-btn.active {
+      box-shadow: 0 0 0 2px #0f172a;
+      transform: scale(1.1);
+    }
+
+    .color-input-mini {
+      width: 26px;
+      height: 26px;
+      border: 1px solid var(--border-med);
+      border-radius: 6px;
+      padding: 1px;
+      background: #ffffff;
+      cursor: pointer;
+    }
+
+    /* Doodle Pad Controls */
+    .doodle-layout {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: flex-start;
+    }
+
+    .doodle-canvas {
+      width: 260px;
+      height: 260px;
+      border: 2px dashed var(--border-med);
+      border-radius: 14px;
+      background: #ffffff;
+      cursor: crosshair;
+      touch-action: none;
+      flex-shrink: 0;
+    }
+
+    .doodle-tools {
+      flex: 1 1 160px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .doodle-btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .mini-btn {
+      border: 1px solid var(--border-med);
+      background: #ffffff;
+      color: var(--text-main);
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 5px 9px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+
+    .mini-btn.active {
+      background: #0f172a;
+      border-color: #0f172a;
+      color: #ffffff;
+    }
+
+    /* Upload Pane */
+    .upload-box {
+      border: 2px dashed var(--border-med);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      text-align: center;
+      background: #f8fafc;
+    }
+
+    .upload-label {
+      display: inline-block;
+      background: #2563eb;
+      color: #ffffff;
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 8px 16px;
+      border-radius: 9px;
+      cursor: pointer;
+    }
+
+    .upload-label:hover { background: #1d4ed8; }
+
+    /* ==========================================================================
+       RULE BUILDER (4 COLOR-CODED SECTIONS)
+       ========================================================================== */
+    .rule-sec {
+      border: 1.5px solid var(--border-light);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      margin-bottom: 12px;
+      background: #ffffff;
+    }
+
+    .rule-sec:last-child { margin-bottom: 0; }
+
+    .rule-sec-head {
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border-bottom: 1px solid rgba(15, 23, 42, 0.06);
+    }
+
+    .rule-sec-title {
+      margin: 0;
+      font-size: 0.86rem;
+      font-weight: 800;
+    }
+
+    .rule-sec-sub {
+      font-size: 0.74rem;
+      font-weight: 600;
+      opacity: 0.85;
+    }
+
+    .sec-1 .rule-sec-head { background: var(--cat1-bg); color: var(--cat1-text); }
+    .sec-1 { border-color: var(--cat1-border); }
+
+    .sec-2 .rule-sec-head { background: var(--cat2-bg); color: var(--cat2-text); }
+    .sec-2 { border-color: var(--cat2-border); }
+
+    .sec-3 .rule-sec-head { background: var(--cat3-bg); color: var(--cat3-text); }
+    .sec-3 { border-color: var(--cat3-border); }
+
+    .sec-4 .rule-sec-head { background: var(--cat4-bg); color: var(--cat4-text); }
+    .sec-4 { border-color: var(--cat4-border); }
+
+    .rule-sec-body {
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .chip-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .chip-bar-label {
+      font-size: 0.7rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--text-soft);
+      margin-right: 2px;
+    }
+
+    .insert-chip {
+      border: 1px solid var(--border-med);
+      background: #f8fafc;
+      color: var(--text-main);
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+
+    .insert-chip:hover {
+      background: #0f172a;
+      border-color: #0f172a;
+      color: #ffffff;
+    }
+
+    .rule-row-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .rule-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .subj-toggle {
+      border: 1.5px solid var(--border-med);
+      background: #f8fafc;
+      color: var(--text-muted);
+      font-size: 0.74rem;
+      font-weight: 800;
+      padding: 7px 9px;
+      border-radius: 8px;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: all 0.15s ease;
+    }
+
+    .subj-toggle.is-teacher {
+      background: #fef3c7;
+      border-color: #f59e0b;
+      color: #92400e;
+    }
+
+    .del-row-btn {
+      border: 1px solid transparent;
+      background: transparent;
+      color: #94a3b8;
+      font-size: 1rem;
+      font-weight: 700;
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .del-row-btn:hover {
+      background: #fef2f2;
+      color: #dc2626;
+    }
+
+    .grammar-hint {
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: #92400e;
+      background: #fffbeb;
+      border: 1px solid #fcd34d;
+      padding: 5px 9px;
+      border-radius: 7px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .add-rule-btn {
+      align-self: flex-start;
+      border: 1px dashed var(--border-med);
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+
+    .add-rule-btn:hover {
+      border-color: #0f172a;
+      color: #0f172a;
+      background: #f8fafc;
+    }
+
+    /* ==========================================================================
+       RIGHT PANEL: LIVE PROMOTIONAL LEAFLET PREVIEW
+       ========================================================================== */
+    .preview-col {
+      position: sticky;
+      top: 72px;
+    }
+
+    body.pitch-mode .preview-col {
+      position: static;
+    }
+
+    .leaflet {
+      background: #ffffff;
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: var(--shadow-lg);
+      border: 3px solid var(--vibe-border, #e2e8f0);
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Vibe Theme Variables */
+    .leaflet.vibe-cafe {
+      --vibe-header-bg: linear-gradient(135deg, #451a03, #78350f);
+      --vibe-header-text: #fffbeb;
+      --vibe-accent: #f59e0b;
+      --vibe-pill-bg: rgba(254, 243, 199, 0.2);
+      --vibe-pill-text: #fde68a;
+      --vibe-border: #d6d3d1;
+      --vibe-footer-bg: #fef3c7;
+      --vibe-footer-text: #78350f;
+    }
+
+    .leaflet.vibe-lounge {
+      --vibe-header-bg: linear-gradient(135deg, #14532d, #0f766e);
+      --vibe-header-text: #f0fdf4;
+      --vibe-accent: #34d399;
+      --vibe-pill-bg: rgba(209, 250, 229, 0.18);
+      --vibe-pill-text: #a7f3d0;
+      --vibe-border: #bbf7d0;
+      --vibe-footer-bg: #ecfdf5;
+      --vibe-footer-text: #065f46;
+    }
+
+    .leaflet.vibe-bootcamp {
+      --vibe-header-bg: linear-gradient(135deg, #0f172a, #1e3a8a);
+      --vibe-header-text: #f8fafc;
+      --vibe-accent: #fbbf24;
+      --vibe-pill-bg: rgba(251, 191, 36, 0.2);
+      --vibe-pill-text: #fde047;
+      --vibe-border: #bfdbfe;
+      --vibe-footer-bg: #eff6ff;
+      --vibe-footer-text: #1e3a8a;
+    }
+
+    .leaflet.vibe-rebel {
+      --vibe-header-bg: linear-gradient(135deg, #18181b, #701a75);
+      --vibe-header-text: #ffffff;
+      --vibe-accent: #fb7185;
+      --vibe-pill-bg: rgba(251, 113, 133, 0.22);
+      --vibe-pill-text: #fda4af;
+      --vibe-border: #f5d0fe;
+      --vibe-footer-bg: #fdf2f8;
+      --vibe-footer-text: #831843;
+    }
+
+    .leaflet.vibe-owls {
+      --vibe-header-bg: linear-gradient(135deg, #1e1b4b, #312e81);
+      --vibe-header-text: #eef2ff;
+      --vibe-accent: #facc15;
+      --vibe-pill-bg: rgba(250, 204, 21, 0.18);
+      --vibe-pill-text: #fef08a;
+      --vibe-border: #c7d2fe;
+      --vibe-footer-bg: #eef2ff;
+      --vibe-footer-text: #312e81;
+    }
+
+    .leaflet-banner {
+      background: var(--vibe-header-bg);
+      color: var(--vibe-header-text);
+      padding: 24px 26px;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    @media (max-width: 560px) {
+      .leaflet-banner {
+        flex-direction: column;
+        text-align: center;
+      }
+    }
+
+    .leaflet-logo-frame {
+      width: 96px;
+      height: 96px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.12);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      overflow: hidden;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.2);
+    }
+
+    .leaflet-logo-frame svg {
+      width: 92px;
+      height: 92px;
+      display: block;
+    }
+
+    .leaflet-logo-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      background: #ffffff;
+    }
+
+    .leaflet-vibe-tag {
+      display: inline-block;
+      background: var(--vibe-pill-bg);
+      color: var(--vibe-pill-text);
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+
+    .leaflet-school-name {
+      margin: 0 0 4px;
+      font-size: 1.75rem;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+
+    .leaflet-slogan {
+      margin: 0;
+      font-size: 0.96rem;
+      opacity: 0.92;
+      font-weight: 500;
+    }
+
+    .leaflet-body {
+      padding: 22px 24px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      background: #ffffff;
+    }
+
+    @media (max-width: 640px) {
+      .leaflet-body {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .lf-section {
+      border-radius: 14px;
+      padding: 14px 16px;
+      border: 1.5px solid transparent;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .lf-sec-1 { background: var(--cat1-bg); border-color: var(--cat1-border); }
+    .lf-sec-2 { background: var(--cat2-bg); border-color: var(--cat2-border); }
+    .lf-sec-3 { background: var(--cat3-bg); border-color: var(--cat3-border); }
+    .lf-sec-4 { background: var(--cat4-bg); border-color: var(--cat4-border); }
+
+    .lf-sec-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .lf-sec-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      flex-shrink: 0;
+      color: #ffffff;
+    }
+
+    .lf-sec-1 .lf-sec-icon { background: var(--cat1-accent); }
+    .lf-sec-2 .lf-sec-icon { background: var(--cat2-accent); }
+    .lf-sec-3 .lf-sec-icon { background: var(--cat3-accent); }
+    .lf-sec-4 .lf-sec-icon { background: var(--cat4-accent); }
+
+    .lf-sec-title {
+      margin: 0;
+      font-size: 0.9rem;
+      font-weight: 800;
+      line-height: 1.2;
+    }
+
+    .lf-sec-1 .lf-sec-title { color: var(--cat1-text); }
+    .lf-sec-2 .lf-sec-title { color: var(--cat2-text); }
+    .lf-sec-3 .lf-sec-title { color: var(--cat3-text); }
+    .lf-sec-4 .lf-sec-title { color: var(--cat4-text); }
+
+    .lf-sec-sub {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .lf-rule-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .lf-rule-item {
+      background: rgba(255, 255, 255, 0.85);
+      border-radius: 9px;
+      padding: 8px 11px;
+      font-size: 0.88rem;
+      color: var(--text-main);
+      line-height: 1.45;
+      border: 1px solid rgba(15, 23, 42, 0.06);
+    }
+
+    .lf-empty {
+      font-size: 0.8rem;
+      font-style: italic;
+      color: var(--text-soft);
+      opacity: 0.8;
+    }
+
+    .teacher-badge {
+      display: inline-block;
+      background: #f59e0b;
+      color: #ffffff;
+      font-size: 0.64rem;
+      font-weight: 900;
+      letter-spacing: 0.05em;
+      padding: 2px 6px;
+      border-radius: 5px;
+      margin-right: 6px;
+      vertical-align: middle;
+    }
+
+    .hl-modal {
+      font-weight: 800;
+      padding: 0 3px;
+      border-radius: 4px;
+    }
+
+    .lf-sec-1 .hl-modal { color: var(--cat1-accent); background: rgba(220, 38, 38, 0.09); }
+    .lf-sec-2 .hl-modal { color: var(--cat2-text); background: rgba(217, 119, 6, 0.14); }
+    .lf-sec-3 .hl-modal { color: var(--cat3-accent); background: rgba(37, 99, 235, 0.1); }
+    .lf-sec-4 .hl-modal { color: var(--cat4-accent); background: rgba(5, 150, 105, 0.1); }
+
+    .leaflet-footer {
+      background: var(--vibe-footer-bg);
+      color: var(--vibe-footer-text);
+      padding: 14px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border-top: 1px solid rgba(15, 23, 42, 0.07);
+    }
+
+    .lf-cta {
+      font-size: 0.95rem;
+      font-weight: 800;
+    }
+
+    .lf-summary-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .lf-mini-pill {
+      font-size: 0.72rem;
+      font-weight: 800;
+      background: rgba(255, 255, 255, 0.75);
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(15, 23, 42, 0.08);
+    }
+
+    /* ==========================================================================
+       SLIDE-OVER GRAMMAR CHEAT SHEET DRAWER
+       ========================================================================== */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.42);
+      backdrop-filter: blur(2px);
+      z-index: 80;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+
+    .drawer-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      height: 100%;
+      width: 100%;
+      max-width: 450px;
+      background: #ffffff;
+      z-index: 90;
+      box-shadow: var(--shadow-lg);
+      transform: translateX(100%);
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .drawer.open { transform: translateX(0); }
+
+    .drawer-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border-light);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #f8fafc;
+    }
+
+    .drawer-title {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 800;
+    }
+
+    .drawer-close {
+      border: 1px solid var(--border-med);
+      background: #ffffff;
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      font-size: 1.1rem;
+      cursor: pointer;
+    }
+
+    .drawer-body {
+      padding: 16px 20px 30px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .cheat-box {
+      border: 1px solid var(--border-light);
+      border-radius: 10px;
+      padding: 11px 13px;
+      background: #f8fafc;
+    }
+
+    .cheat-box h4 {
+      margin: 0 0 6px;
+      font-size: 0.82rem;
+      font-weight: 800;
+    }
+
+    .cheat-box ul {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .ipa {
+      background: #e2e8f0;
+      color: #0f172a;
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-size: 0.76rem;
+      font-weight: 600;
+    }
+
+    .trap-badge {
+      background: #fef2f2;
+      color: #b91c1c;
+      border: 1px solid #fecaca;
+      font-size: 0.7rem;
+      font-weight: 800;
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      background: #0f172a;
+      color: #ffffff;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.25);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 100;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ==========================================================================
+       PRINT / SAVE PDF STYLES (PRINTS ONLY THE LEAFLET ON 1 PAGE)
+       ========================================================================== */
+    @media print {
+      @page {
+        size: auto;
+        margin: 10mm;
+      }
+      body {
+        background: #ffffff !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      .topbar,
+      .mission-wrap,
+      .pitch-bar,
+      .editor-col,
+      .drawer,
+      .drawer-backdrop,
+      .toast {
+        display: none !important;
+      }
+      .workspace {
+        display: block !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        max-width: 100% !important;
+      }
+      .preview-col {
+        position: static !important;
+      }
+      .leaflet {
+        box-shadow: none !important;
+        border-width: 2px !important;
+        page-break-inside: avoid;
+      }
+      .leaflet-body {
+        grid-template-columns: repeat(2, 1fr) !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ======================================================================
+       STICKY TOP TOOLBAR
+       ====================================================================== -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">S6</div>
+        <div>
+          <h1 class="brand-title">Stage 6: Ideal Language School &mdash; Leaflet Builder</h1>
+          <p class="brand-sub">Free Practice &middot; Create your school's 5&ndash;6 golden rules &amp; pitch in 60 seconds</p>
+        </div>
+      </div>
+
+      <div class="toolbar-group">
+        <!-- Mode Switcher -->
+        <div class="segmented" role="group" aria-label="View Mode">
+          <button type="button" class="seg-btn active" id="btnBuildMode">Build Mode</button>
+          <button type="button" class="seg-btn" id="btnPitchMode">Pitch Mode</button>
+        </div>
+
+        <!-- Dual-Preset Timer -->
+        <div class="timer-box" id="timerBox">
+          <button type="button" class="preset-btn active" id="btnPresetBuild">11:00 Build</button>
+          <button type="button" class="preset-btn" id="btnPresetPitch">01:00 Pitch</button>
+          <span class="timer-readout" id="timerReadout">11:00</span>
+          <button type="button" class="t-btn primary" id="btnTimerToggle">Start</button>
+          <button type="button" class="t-btn" id="btnTimerReset" title="Reset Timer">&#8634;</button>
+        </div>
+
+        <button type="button" class="tool-btn cheat" id="btnCheatSheet">&#128214; Cheat Sheet</button>
+        <button type="button" class="tool-btn demo" id="btnLoadDemo">&#10024; Load Example</button>
+        <button type="button" class="tool-btn danger" id="btnClearAll">Clear</button>
+        <button type="button" class="tool-btn print-btn" id="btnPrint">&#128424; Print / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- PITCH MODE FLOATING BAR -->
+  <div class="pitch-bar" id="pitchBar">
+    <div class="pitch-bar-title">
+      <span>&#127908; Pitch Mode &mdash; Ready for your 60-second presentation!</span>
+    </div>
+    <div class="toolbar-group">
+      <div class="timer-box" id="pitchTimerBox" style="color: #0f172a;">
+        <span class="timer-readout" id="pitchTimerReadout">01:00</span>
+        <button type="button" class="t-btn primary" id="btnPitchTimerToggle">Start Pitch</button>
+        <button type="button" class="t-btn" id="btnPitchTimerReset">&#8634;</button>
+      </div>
+      <button type="button" class="pitch-back-btn" id="btnBackToEdit">&larr; Back to Edit</button>
+    </div>
+  </div>
+
+  <!-- MISSION CHECKLIST BAR (BUILD MODE) -->
+  <div class="mission-wrap">
+    <section class="mission-bar" aria-label="Mission Checklist">
+      <div class="mission-items">
+        <span class="m-pill" id="pillRuleCount">Rules: 0 / 5&ndash;6</span>
+        <span class="m-pill" id="pillCategories">
+          All 4 Categories:
+          <span class="cat-dots">
+            <span class="c-dot" id="dotCat1" title="Non-Negotiables">1</span>
+            <span class="c-dot" id="dotCat2" title="Flexible Rules">2</span>
+            <span class="c-dot" id="dotCat3" title="Smart Advice">3</span>
+            <span class="c-dot" id="dotCat4" title="Freedom Guarantees">4</span>
+          </span>
+        </span>
+        <span class="m-pill" id="pillTeacherTwist">&#128105;&#8205;&#127979; Fun Twist: Add at least 1 Teacher Rule</span>
+      </div>
+      <span style="font-size: 0.75rem; color: var(--text-soft); font-weight: 600;">Auto-saved locally &#10003;</span>
+    </section>
+  </div>
+
+  <!-- ======================================================================
+       MAIN SPLIT WORKSPACE
+       ====================================================================== -->
+  <main class="workspace">
+
+    <!-- LEFT PANEL: EDITOR -->
+    <section class="editor-col" aria-label="Leaflet Editor">
+
+      <!-- 1. School Identity Card -->
+      <div class="ed-card">
+        <h2 class="ed-card-title">1. School Identity &amp; Vibe</h2>
+        <div class="field-grid">
+          <div>
+            <label class="field-label" for="inputSchoolName">School Name</label>
+            <input type="text" id="inputSchoolName" class="text-input" placeholder="e.g. Cozy Fluency Club" maxlength="48" />
+          </div>
+          <div>
+            <label class="field-label" for="inputSlogan">1-Line Slogan</label>
+            <input type="text" id="inputSlogan" class="text-input" placeholder="e.g. Speak freely, zero stress." maxlength="80" />
+          </div>
+        </div>
+        <label class="field-label">Vibe Theme</label>
+        <div class="vibe-pills" id="vibePills"></div>
+      </div>
+
+      <!-- 2. Interactive Logo Studio -->
+      <div class="ed-card">
+        <h2 class="ed-card-title">2. School Logo Studio</h2>
+        <div class="studio-tabs" role="tablist">
+          <button type="button" class="studio-tab active" data-tab="badge" role="tab">Badge Maker</button>
+          <button type="button" class="studio-tab" data-tab="doodle" role="tab">Doodle Pad</button>
+          <button type="button" class="studio-tab" data-tab="upload" role="tab">Upload Image</button>
+        </div>
+
+        <!-- Tab 1: Badge Maker -->
+        <div class="studio-pane active" id="pane-badge">
+          <div class="badge-row">
+            <label class="field-label">Frame Shape</label>
+            <div class="shape-btns" id="shapeBtns">
+              <button type="button" class="shape-btn active" data-shape="circle">Circle</button>
+              <button type="button" class="shape-btn" data-shape="shield">Shield</button>
+              <button type="button" class="shape-btn" data-shape="hexagon">Hexagon</button>
+              <button type="button" class="shape-btn" data-shape="rounded">Rounded Badge</button>
+            </div>
+          </div>
+
+          <div class="badge-row">
+            <label class="field-label">Choose Icon (14 options)</label>
+            <div class="icon-grid" id="iconGrid"></div>
+          </div>
+
+          <div class="badge-row color-row">
+            <div>
+              <label class="field-label">Badge Background</label>
+              <div class="swatch-group" id="bgSwatches"></div>
+            </div>
+            <div>
+              <label class="field-label">Icon Color</label>
+              <div class="swatch-group" id="fgSwatches"></div>
+            </div>
+            <div style="flex: 1 1 110px;">
+              <label class="field-label" for="inputMonogram">Short Text (optional)</label>
+              <input type="text" id="inputMonogram" class="text-input" placeholder="e.g. EST. 2026" maxlength="10" style="padding: 5px 8px; font-size: 0.8rem;" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 2: Doodle Pad -->
+        <div class="studio-pane" id="pane-doodle">
+          <div class="doodle-layout">
+            <canvas id="doodleCanvas" class="doodle-canvas" width="260" height="260"></canvas>
+            <div class="doodle-tools">
+              <div>
+                <label class="field-label">Brush Color</label>
+                <div class="swatch-group" id="doodleColors"></div>
+              </div>
+              <div>
+                <label class="field-label">Brush Size</label>
+                <div class="doodle-btn-row" id="brushSizes">
+                  <button type="button" class="mini-btn" data-size="3">Small</button>
+                  <button type="button" class="mini-btn active" data-size="7">Medium</button>
+                  <button type="button" class="mini-btn" data-size="14">Large</button>
+                </div>
+              </div>
+              <div>
+                <label class="field-label">Tools</label>
+                <div class="doodle-btn-row">
+                  <button type="button" class="mini-btn" id="btnEraser">Eraser</button>
+                  <button type="button" class="mini-btn" id="btnUndo">Undo</button>
+                  <button type="button" class="mini-btn" id="btnClearCanvas">Clear</button>
+                </div>
+              </div>
+              <p style="margin: 0; font-size: 0.74rem; color: var(--text-soft);">
+                Draw your mascot or logo! It updates live on the leaflet after every stroke.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 3: Upload Image -->
+        <div class="studio-pane" id="pane-upload">
+          <div class="upload-box">
+            <input type="file" id="inputUploadLogo" accept="image/png,image/jpeg,image/svg+xml,image/webp" hidden />
+            <label for="inputUploadLogo" class="upload-label">&#128228; Choose Logo Image</label>
+            <p style="margin: 8px 0 0; font-size: 0.78rem; color: var(--text-soft);">PNG, JPG, SVG, or WEBP</p>
+            <button type="button" class="mini-btn" id="btnRemoveUpload" style="margin-top: 10px; display: none;">Remove Uploaded Image</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. Rule Builder -->
+      <div class="ed-card">
+        <h2 class="ed-card-title">
+          <span>3. Build Your Golden Rules</span>
+          <span style="font-size: 0.74rem; font-weight: 600; color: var(--text-soft);">Click a chip to insert</span>
+        </h2>
+        <div id="ruleSectionsContainer"></div>
+      </div>
+
+    </section>
+
+    <!-- RIGHT PANEL: LIVE LEAFLET PREVIEW -->
+    <section class="preview-col" aria-label="Live Leaflet Preview">
+      <article class="leaflet vibe-cafe" id="leafletPreview">
+        <header class="leaflet-banner">
+          <div class="leaflet-logo-frame" id="leafletLogoFrame"></div>
+          <div>
+            <span class="leaflet-vibe-tag" id="lfVibeTag">Cozy Caf&eacute; Club</span>
+            <h2 class="leaflet-school-name" id="lfSchoolName">Your Ideal Language School</h2>
+            <p class="leaflet-slogan" id="lfSlogan">Write your catchy 1-line slogan here...</p>
+          </div>
+        </header>
+
+        <div class="leaflet-body" id="leafletBody"></div>
+
+        <footer class="leaflet-footer">
+          <div class="lf-cta" id="lfFooterCta">Ready to join? Vote for Your Ideal Language School!</div>
+          <div class="lf-summary-pills" id="lfSummaryPills"></div>
+        </footer>
+      </article>
+    </section>
+
+  </main>
+
+  <!-- ======================================================================
+       SLIDE-OVER GRAMMAR CHEAT SHEET DRAWER
+       ====================================================================== -->
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+  <aside class="drawer" id="cheatDrawer" aria-label="Grammar Cheat Sheet" aria-hidden="true">
+    <div class="drawer-header">
+      <h2 class="drawer-title">&#128214; Obligation Grammar Cheat Sheet</h2>
+      <button type="button" class="drawer-close" id="btnCloseDrawer" aria-label="Close">&times;</button>
+    </div>
+    <div class="drawer-body">
+      <div class="cheat-box" style="border-color: var(--cat1-border); background: var(--cat1-bg);">
+        <h4 style="color: var(--cat1-text);">1. Non-Negotiables (Really necessary / Do NOT do it!)</h4>
+        <ul>
+          <li><strong>must</strong> + verb <span class="trap-badge">NO 'to'</span> &mdash; personal strong rule</li>
+          <li><strong>have to</strong> + verb <span class="ipa">/ˈhæftə/</span> &mdash; practical necessity</li>
+          <li><strong>be required to</strong> + verb &mdash; official school policy</li>
+          <li><strong>mustn't</strong> + verb <span class="ipa">/ˈmʌsnt/</span> <span class="trap-badge">Forbidden, NOT optional</span></li>
+        </ul>
+      </div>
+
+      <div class="cheat-box" style="border-color: var(--cat2-border); background: var(--cat2-bg);">
+        <h4 style="color: var(--cat2-text);">2. Flexible Rules (Rule, not always followed)</h4>
+        <ul>
+          <li><strong>be supposed to</strong> + verb <span class="ipa">/səˈpəʊstə/</span> <span class="trap-badge">Always -ed + be</span></li>
+          <li><strong>be meant to</strong> + verb <span class="ipa">/ˈmentə/</span> <span class="trap-badge">Always + be</span></li>
+        </ul>
+      </div>
+
+      <div class="cheat-box" style="border-color: var(--cat3-border); background: var(--cat3-bg);">
+        <h4 style="color: var(--cat3-text);">3. Smart Advice (Good idea)</h4>
+        <ul>
+          <li><strong>should</strong> + verb <span class="ipa">/ʃəd/</span> <span class="trap-badge">NO 'to'</span></li>
+          <li><strong>ought to</strong> + verb <span class="ipa">/ˈɔːtə/</span> &mdash; slightly more formal advice</li>
+        </ul>
+      </div>
+
+      <div class="cheat-box" style="border-color: var(--cat4-border); background: var(--cat4-bg);">
+        <h4 style="color: var(--cat4-text);">4. Freedom Guarantees (Not necessary &mdash; up to you!)</h4>
+        <ul>
+          <li><strong>don't have to / don't need to</strong> + verb &mdash; everyday</li>
+          <li><strong>aren't required to</strong> + verb &mdash; official policy</li>
+          <li><strong>needn't</strong> + verb <span class="ipa">/ˈniːdnt/</span> <span class="trap-badge">NO 'to'!</span></li>
+        </ul>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Toast -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    /* ========================================================================
+       STATIC CONFIGURATION DATA
+       ======================================================================== */
+    const STORAGE_KEY = "ideal_school_leaflet_v1";
+
+    const VIBES = [
+      { id: "cafe",     name: "Cozy Café Club",      swatch: "#78350f" },
+      { id: "lounge",   name: "Zero-Stress Lounge",  swatch: "#0f766e" },
+      { id: "bootcamp", name: "Fast-Track Bootcamp", swatch: "#1e3a8a" },
+      { id: "rebel",    name: "Rebel Academy",       swatch: "#701a75" },
+      { id: "owls",     name: "Midnight Owls",       swatch: "#312e81" }
+    ];
+
+    const CATEGORIES = [
+      {
+        id: "cat1",
+        num: 1,
+        title: "Our Non-Negotiables",
+        sub: "Really necessary / Do NOT do it!",
+        icon: "&#128274;",
+        chips: ["must", "have to", "are required to", "mustn't"]
+      },
+      {
+        id: "cat2",
+        num: 2,
+        title: "Our Flexible Rules",
+        sub: "Rule, not always followed",
+        icon: "&#128521;",
+        chips: ["are supposed to", "are meant to"]
+      },
+      {
+        id: "cat3",
+        num: 3,
+        title: "Our Smart Advice",
+        sub: "Good idea",
+        icon: "&#128161;",
+        chips: ["should", "ought to"]
+      },
+      {
+        id: "cat4",
+        num: 4,
+        title: "Our Freedom Guarantees",
+        sub: "Not necessary — up to you!",
+        icon: "&#127775;",
+        chips: ["don't have to", "don't need to", "aren't required to", "needn't"]
+      }
+    ];
+
+    // 14 Crisp Inline SVG Icons (24x24 viewBox paths)
+    const ICONS = [
+      { id: "coffee",   name: "Coffee Cup",     path: '<path d="M18 8h1a4 4 0 0 1 0 8h-1M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8zM6 2v3M10 2v3M14 2v3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' },
+      { id: "owl",      name: "Owl",            path: '<path d="M5 9a7 7 0 0 1 14 0v6a7 7 0 0 1-14 0V9z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="9.5" cy="10.5" r="1.5" fill="currentColor"/><circle cx="14.5" cy="10.5" r="1.5" fill="currentColor"/><path d="M12 12l-1.5 2h3L12 12zM6 5l2 2M18 5l-2 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' },
+      { id: "rocket",   name: "Rocket",         path: '<path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09zM12 15l-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' },
+      { id: "book",     name: "Open Book",      path: '<path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2V4zM22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7V4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' },
+      { id: "headphones",name: "Headphones",    path: '<path d="M3 18v-6a9 9 0 0 1 18 0v6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3v5zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3v5z" fill="none" stroke="currentColor" stroke-width="2"/>' },
+      { id: "bulb",     name: "Lightbulb",      path: '<path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' },
+      { id: "crown",    name: "Crown",          path: '<path d="M2 18h20l-2-11-5 4-3-6-3 6-5-4-2 11z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>' },
+      { id: "globe",    name: "Globe",          path: '<circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" fill="none" stroke="currentColor" stroke-width="2"/>' },
+      { id: "chat",     name: "Speech Bubble",  path: '<path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' },
+      { id: "cat",      name: "Cat",            path: '<path d="M5 10V4l4 3h6l4-3v6a7 7 0 0 1-14 0z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="9.5" cy="11.5" r="1" fill="currentColor"/><circle cx="14.5" cy="11.5" r="1" fill="currentColor"/><path d="M12 13.5v1.5M10.5 15.5h3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>' },
+      { id: "bolt",     name: "Lightning Bolt", path: '<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>' },
+      { id: "sofa",     name: "Sofa",           path: '<path d="M4 11V8a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3v3M2 11h20v5a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-5zM5 18v2M19 18v2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' },
+      { id: "compass",  name: "Compass",        path: '<circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>' },
+      { id: "grad",     name: "Graduation Cap", path: '<path d="M22 10L12 5 2 10l10 5 10-5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M6 12v5c0 1.66 2.69 3 6 3s6-1.34 6-3v-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>' }
+    ];
+
+    const BG_SWATCHES = ["#f59e0b", "#059669", "#2563eb", "#dc2626", "#7c3aed", "#0f172a", "#ffffff"];
+    const FG_SWATCHES = ["#ffffff", "#0f172a", "#fde047", "#fef3c7", "#38bdf8", "#fb7185"];
+    const DOODLE_COLORS = ["#0f172a", "#dc2626", "#ea580c", "#eab308", "#16a34a", "#2563eb", "#7c3aed", "#ec4899"];
+
+    /* ========================================================================
+       APPLICATION STATE
+       ======================================================================== */
+    function getDefaultState() {
+      return {
+        schoolName: "",
+        slogan: "",
+        vibe: "cafe",
+        logoTab: "badge", // "badge" | "doodle" | "upload"
+        badge: {
+          shape: "circle",
+          icon: "coffee",
+          bg: "#f59e0b",
+          fg: "#ffffff",
+          monogram: ""
+        },
+        doodleDataUrl: "",
+        uploadDataUrl: "",
+        rules: {
+          cat1: [{ id: uid(), subject: "Students", text: "" }],
+          cat2: [{ id: uid(), subject: "Students", text: "" }],
+          cat3: [{ id: uid(), subject: "Students", text: "" }],
+          cat4: [{ id: uid(), subject: "Students", text: "" }]
+        }
+      };
+    }
+
+    function uid() {
+      return "r_" + Math.random().toString(36).slice(2, 9);
+    }
+
+    let state = getDefaultState();
+    let activeInputEl = null; // Tracks last focused rule input for chip insertion
+
+    // Timer State
+    const timer = {
+      preset: "build", // "build" (11:00) | "pitch" (01:00)
+      seconds: 11 * 60,
+      running: false,
+      interval: null
+    };
+
+    // Doodle Pad State
+    const doodle = {
+      drawing: false,
+      color: "#0f172a",
+      size: 7,
+      eraser: false,
+      history: []
+    };
+
+    /* ========================================================================
+       PERSISTENCE (LOCALSTORAGE WITH TRY/CATCH)
+       ======================================================================== */
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (_) {}
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state = Object.assign(getDefaultState(), parsed);
+          state.badge = Object.assign(getDefaultState().badge, parsed.badge || {});
+          state.rules = Object.assign(getDefaultState().rules, parsed.rules || {});
+        }
+      } catch (_) {}
+    }
+
+    /* ========================================================================
+       TOAST & SOFT CHIME (WEB AUDIO API)
+       ======================================================================== */
+    const elToast = document.getElementById("toast");
+    let toastTimer = null;
+    function showToast(msg) {
+      elToast.textContent = msg;
+      elToast.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => elToast.classList.remove("show"), 2200);
+    }
+
+    function playSoftChime() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const now = ctx.currentTime;
+        [523.25, 659.25, 783.99].forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(freq, now + i * 0.14);
+          gain.gain.setValueAtTime(0.001, now + i * 0.14);
+          gain.gain.exponentialRampToValueAtTime(0.12, now + i * 0.14 + 0.04);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.14 + 0.5);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + i * 0.14);
+          osc.stop(now + i * 0.14 + 0.55);
+        });
+      } catch (_) {}
+    }
+
+    /* ========================================================================
+       RENDER EDITOR CONTROLS (VIBES, BADGE MAKER, RULE BUILDER)
+       ======================================================================== */
+    function renderVibePills() {
+      const wrap = document.getElementById("vibePills");
+      wrap.innerHTML = "";
+      VIBES.forEach(v => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "vibe-pill" + (state.vibe === v.id ? " active" : "");
+        btn.innerHTML = `<span class="vibe-swatch" style="background:${v.swatch}"></span><span>${v.name}</span>`;
+        btn.addEventListener("click", () => {
+          state.vibe = v.id;
+          renderVibePills();
+          renderLeaflet();
+          saveState();
+        });
+        wrap.appendChild(btn);
+      });
+    }
+
+    function renderBadgeControls() {
+      // Shapes
+      document.querySelectorAll(".shape-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.shape === state.badge.shape);
+      });
+
+      // Icons
+      const iconGrid = document.getElementById("iconGrid");
+      iconGrid.innerHTML = "";
+      ICONS.forEach(ic => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "icon-pick" + (state.badge.icon === ic.id ? " active" : "");
+        btn.title = ic.name;
+        btn.innerHTML = `<svg viewBox="0 0 24 24">${ic.path}</svg>`;
+        btn.addEventListener("click", () => {
+          state.badge.icon = ic.id;
+          state.logoTab = "badge";
+          renderBadgeControls();
+          renderLeafletLogo();
+          saveState();
+        });
+        iconGrid.appendChild(btn);
+      });
+
+      // BG Swatches
+      const bgWrap = document.getElementById("bgSwatches");
+      bgWrap.innerHTML = "";
+      BG_SWATCHES.forEach(hex => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "swatch-btn" + (state.badge.bg.toLowerCase() === hex ? " active" : "");
+        b.style.background = hex;
+        b.addEventListener("click", () => {
+          state.badge.bg = hex;
+          renderBadgeControls();
+          renderLeafletLogo();
+          saveState();
+        });
+        bgWrap.appendChild(b);
+      });
+      const bgCustom = document.createElement("input");
+      bgCustom.type = "color";
+      bgCustom.className = "color-input-mini";
+      bgCustom.value = state.badge.bg;
+      bgCustom.title = "Custom background color";
+      bgCustom.addEventListener("input", e => {
+        state.badge.bg = e.target.value;
+        renderLeafletLogo();
+        saveState();
+      });
+      bgWrap.appendChild(bgCustom);
+
+      // FG Swatches
+      const fgWrap = document.getElementById("fgSwatches");
+      fgWrap.innerHTML = "";
+      FG_SWATCHES.forEach(hex => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "swatch-btn" + (state.badge.fg.toLowerCase() === hex ? " active" : "");
+        b.style.background = hex;
+        b.addEventListener("click", () => {
+          state.badge.fg = hex;
+          renderBadgeControls();
+          renderLeafletLogo();
+          saveState();
+        });
+        fgWrap.appendChild(b);
+      });
+      const fgCustom = document.createElement("input");
+      fgCustom.type = "color";
+      fgCustom.className = "color-input-mini";
+      fgCustom.value = state.badge.fg;
+      fgCustom.title = "Custom icon color";
+      fgCustom.addEventListener("input", e => {
+        state.badge.fg = e.target.value;
+        renderLeafletLogo();
+        saveState();
+      });
+      fgWrap.appendChild(fgCustom);
+
+      document.getElementById("inputMonogram").value = state.badge.monogram || "";
+    }
+
+    /* ========================================================================
+       SMART GRAMMAR HINT DETECTOR
+       ======================================================================== */
+    function detectGrammarHint(text) {
+      if (!text) return "";
+      if (/\bneedn['’]?t\s+to\b/i.test(text)) {
+        return "Tip: No 'to' after needn't (use 'needn't + verb').";
+      }
+      if (/\bmustn['’]?t\s+to\b/i.test(text)) {
+        return "Tip: No 'to' after mustn't (use 'mustn't + verb').";
+      }
+      if (/\bmust\s+to\b/i.test(text)) {
+        return "Tip: No 'to' after must (use 'must + verb').";
+      }
+      if (/\bshould\s+to\b/i.test(text)) {
+        return "Tip: No 'to' after should (use 'should + verb').";
+      }
+      if (/\bsuppose\s+to\b/i.test(text)) {
+        return "Tip: Don't forget the -d! Use 'are supposed to'.";
+      }
+      if (/\brequire\s+to\b/i.test(text) || /\b(students|teachers|you|we|they)\s+required\s+to\b/i.test(text)) {
+        return "Tip: Use 'be + required to' (e.g. 'are required to').";
+      }
+      return "";
+    }
+
+    function renderRuleBuilder() {
+      const container = document.getElementById("ruleSectionsContainer");
+      container.innerHTML = "";
+
+      CATEGORIES.forEach(cat => {
+        const sec = document.createElement("div");
+        sec.className = `rule-sec sec-${cat.num}`;
+
+        const rows = state.rules[cat.id] || [];
+        const chipsHTML = cat.chips.map(ch => `<button type="button" class="insert-chip" data-cat="${cat.id}" data-phrase="${ch}">+ ${ch}</button>`).join("");
+
+        sec.innerHTML = `
+          <div class="rule-sec-head">
+            <div>
+              <h3 class="rule-sec-title">${cat.icon} ${cat.title}</h3>
+              <div class="rule-sec-sub">${cat.sub}</div>
+            </div>
+            <span style="font-size:0.72rem;font-weight:800;">${rows.filter(r => r.text.trim()).length} rule(s)</span>
+          </div>
+          <div class="rule-sec-body">
+            <div class="chip-bar">
+              <span class="chip-bar-label">Insert:</span>
+              ${chipsHTML}
+            </div>
+            <div class="rows-list" id="rows-${cat.id}"></div>
+            ${rows.length < 3 ? `<button type="button" class="add-rule-btn" data-add-cat="${cat.id}">+ Add Rule</button>` : ""}
+          </div>
+        `;
+
+        const rowsList = sec.querySelector(`#rows-${cat.id}`);
+        rows.forEach((row, idx) => {
+          const wrap = document.createElement("div");
+          wrap.className = "rule-row-wrap";
+
+          const isTeacher = row.subject === "Teachers";
+          const hint = detectGrammarHint(row.text);
+
+          wrap.innerHTML = `
+            <div class="rule-row">
+              <button type="button" class="subj-toggle ${isTeacher ? "is-teacher" : ""}" title="Switch between Students and Teachers">
+                ${isTeacher ? "Teachers &#128105;&#8205;&#127979;" : "Students"}
+              </button>
+              <input
+                type="text"
+                class="text-input rule-input"
+                data-cat="${cat.id}"
+                data-row-id="${row.id}"
+                placeholder="e.g. ${row.subject} ${cat.chips[0]} ..."
+                value="${escapeAttr(row.text)}"
+              />
+              ${rows.length > 1 ? `<button type="button" class="del-row-btn" title="Delete rule">&times;</button>` : ""}
+            </div>
+            ${hint ? `<div class="grammar-hint"><span>&#9888;&#65039;</span><span>${hint}</span></div>` : ""}
+          `;
+
+          // Subject toggle
+          wrap.querySelector(".subj-toggle").addEventListener("click", () => {
+            row.subject = row.subject === "Students" ? "Teachers" : "Students";
+            // If input starts with old subject, swap it smoothly
+            if (row.subject === "Teachers" && /^Students\b/i.test(row.text)) {
+              row.text = row.text.replace(/^Students\b/i, "Teachers");
+            } else if (row.subject === "Students" && /^Teachers\b/i.test(row.text)) {
+              row.text = row.text.replace(/^Teachers\b/i, "Students");
+            }
+            renderRuleBuilder();
+            renderLeaflet();
+            updateChecklist();
+            saveState();
+          });
+
+          // Text input
+          const inp = wrap.querySelector(".rule-input");
+          inp.addEventListener("focus", () => { activeInputEl = inp; });
+          inp.addEventListener("input", e => {
+            row.text = e.target.value;
+            // Live update hint without losing focus
+            const existingHint = wrap.querySelector(".grammar-hint");
+            const newHint = detectGrammarHint(row.text);
+            if (newHint && !existingHint) {
+              const hDiv = document.createElement("div");
+              hDiv.className = "grammar-hint";
+              hDiv.innerHTML = `<span>&#9888;&#65039;</span><span>${newHint}</span>`;
+              wrap.appendChild(hDiv);
+            } else if (newHint && existingHint) {
+              existingHint.innerHTML = `<span>&#9888;&#65039;</span><span>${newHint}</span>`;
+            } else if (!newHint && existingHint) {
+              existingHint.remove();
+            }
+            renderLeaflet();
+            updateChecklist();
+            saveState();
+          });
+
+          // Delete row
+          const delBtn = wrap.querySelector(".del-row-btn");
+          if (delBtn) {
+            delBtn.addEventListener("click", () => {
+              state.rules[cat.id].splice(idx, 1);
+              renderRuleBuilder();
+              renderLeaflet();
+              updateChecklist();
+              saveState();
+            });
+          }
+
+          rowsList.appendChild(wrap);
+        });
+
+        // Quick-insert phrase chips
+        sec.querySelectorAll(".insert-chip").forEach(chip => {
+          chip.addEventListener("click", () => {
+            const phrase = chip.dataset.phrase;
+            let targetInput = (activeInputEl && activeInputEl.dataset.cat === cat.id)
+              ? activeInputEl
+              : sec.querySelector(".rule-input");
+
+            if (!targetInput) return;
+            const rowObj = state.rules[cat.id].find(r => r.id === targetInput.dataset.rowId);
+            if (!rowObj) return;
+
+            const start = targetInput.selectionStart ?? targetInput.value.length;
+            const end   = targetInput.selectionEnd ?? targetInput.value.length;
+            let val = targetInput.value;
+
+            if (!val.trim()) {
+              val = `${rowObj.subject} ${phrase} `;
+              targetInput.value = val;
+              rowObj.text = val;
+              targetInput.focus();
+            } else {
+              const before = val.slice(0, start);
+              const after  = val.slice(end);
+              const spacerBefore = before && !before.endsWith(" ") ? " " : "";
+              const spacerAfter  = after && !after.startsWith(" ") ? " " : " ";
+              val = before + spacerBefore + phrase + spacerAfter + after;
+              targetInput.value = val;
+              rowObj.text = val;
+              targetInput.focus();
+              const pos = (before + spacerBefore + phrase + spacerAfter).length;
+              targetInput.setSelectionRange(pos, pos);
+            }
+
+            renderLeaflet();
+            updateChecklist();
+            saveState();
+          });
+        });
+
+        // Add Rule button
+        const addBtn = sec.querySelector(".add-rule-btn");
+        if (addBtn) {
+          addBtn.addEventListener("click", () => {
+            state.rules[cat.id].push({ id: uid(), subject: "Students", text: "" });
+            renderRuleBuilder();
+            saveState();
+          });
+        }
+
+        container.appendChild(sec);
+      });
+    }
+
+    /* ========================================================================
+       RENDER LIVE LEAFLET PREVIEW & SVG BADGE
+       ======================================================================== */
+    function buildBadgeSVG() {
+      const b = state.badge;
+      const icObj = ICONS.find(i => i.id === b.icon) || ICONS[0];
+      let shapeEl = "";
+
+      if (b.shape === "circle") {
+        shapeEl = `<circle cx="50" cy="50" r="46" fill="${b.bg}" stroke="rgba(255,255,255,0.4)" stroke-width="3"/>`;
+      } else if (b.shape === "shield") {
+        shapeEl = `<path d="M50 6 L88 20 V48 C88 72 72 88 50 95 C28 88 12 72 12 48 V20 L50 6 Z" fill="${b.bg}" stroke="rgba(255,255,255,0.4)" stroke-width="3" stroke-linejoin="round"/>`;
+      } else if (b.shape === "hexagon") {
+        shapeEl = `<polygon points="50,5 90,27 90,73 50,95 10,73 10,27" fill="${b.bg}" stroke="rgba(255,255,255,0.4)" stroke-width="3" stroke-linejoin="round"/>`;
+      } else {
+        shapeEl = `<rect x="6" y="6" width="88" height="88" rx="22" fill="${b.bg}" stroke="rgba(255,255,255,0.4)" stroke-width="3"/>`;
+      }
+
+      const hasMono = b.monogram && b.monogram.trim().length > 0;
+      const iconY = hasMono ? 18 : 26;
+      const iconSize = hasMono ? 44 : 48;
+      const iconX = (100 - iconSize) / 2;
+
+      const monoEl = hasMono
+        ? `<text x="50" y="81" text-anchor="middle" font-size="11.5" font-weight="900" fill="${b.fg}" letter-spacing="0.8" font-family="-apple-system,sans-serif">${escapeHtml(b.monogram.trim().toUpperCase())}</text>`
+        : "";
+
+      return `
+        <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="School Logo">
+          ${shapeEl}
+          <g transform="translate(${iconX}, ${iconY}) scale(${iconSize / 24})" style="color:${b.fg}">
+            ${icObj.path}
+          </g>
+          ${monoEl}
+        </svg>
+      `;
+    }
+
+    function renderLeafletLogo() {
+      const frame = document.getElementById("leafletLogoFrame");
+      if (state.logoTab === "doodle" && state.doodleDataUrl) {
+        frame.innerHTML = `<img src="${state.doodleDataUrl}" alt="Custom drawn school logo" />`;
+      } else if (state.logoTab === "upload" && state.uploadDataUrl) {
+        frame.innerHTML = `<img src="${state.uploadDataUrl}" alt="Uploaded school logo" />`;
+      } else {
+        frame.innerHTML = buildBadgeSVG();
+      }
+    }
+
+    const MODAL_REGEX = /\b(aren['’]?t required to|are required to|is required to|be required to|don['’]?t have to|don['’]?t need to|are supposed to|is supposed to|are meant to|is meant to|mustn['’]?t|needn['’]?t|ought to|have to|has to|should|must)\b/gi;
+
+    function highlightModals(text) {
+      return escapeHtml(text).replace(MODAL_REGEX, '<span class="hl-modal">$1</span>');
+    }
+
+    function renderLeaflet() {
+      const lf = document.getElementById("leafletPreview");
+      lf.className = `leaflet vibe-${state.vibe}`;
+
+      const vibeObj = VIBES.find(v => v.id === state.vibe) || VIBES[0];
+      const schoolName = state.schoolName.trim() || "Your Ideal Language School";
+      const slogan = state.slogan.trim() || "Write your catchy 1-line slogan here...";
+
+      document.getElementById("lfVibeTag").textContent = vibeObj.name;
+      document.getElementById("lfSchoolName").textContent = schoolName;
+      document.getElementById("lfSlogan").textContent = slogan;
+      document.getElementById("lfFooterCta").textContent = `Ready to join? Vote for ${schoolName}!`;
+
+      renderLeafletLogo();
+
+      const body = document.getElementById("leafletBody");
+      body.innerHTML = "";
+
+      let totalWritten = 0;
+      let hasTeacher = false;
+
+      CATEGORIES.forEach(cat => {
+        const rows = (state.rules[cat.id] || []).filter(r => r.text.trim().length > 0);
+        totalWritten += rows.length;
+        if (rows.some(r => r.subject === "Teachers")) hasTeacher = true;
+
+        const sec = document.createElement("div");
+        sec.className = `lf-section lf-sec-${cat.num}`;
+
+        const itemsHTML = rows.length > 0
+          ? rows.map(r => `
+              <li class="lf-rule-item">
+                ${r.subject === "Teachers" ? `<span class="teacher-badge">TEACHER RULE</span>` : ""}
+                ${highlightModals(r.text.trim())}
+              </li>
+            `).join("")
+          : `<li class="lf-empty">Add a rule in the editor...</li>`;
+
+        sec.innerHTML = `
+          <div class="lf-sec-head">
+            <div class="lf-sec-icon">${cat.icon}</div>
+            <div>
+              <h3 class="lf-sec-title">${cat.title}</h3>
+              <div class="lf-sec-sub">${cat.sub}</div>
+            </div>
+          </div>
+          <ul class="lf-rule-list">${itemsHTML}</ul>
+        `;
+        body.appendChild(sec);
+      });
+
+      const pills = document.getElementById("lfSummaryPills");
+      pills.innerHTML = `
+        <span class="lf-mini-pill">${totalWritten} Golden Rule${totalWritten === 1 ? "" : "s"}</span>
+        ${hasTeacher ? `<span class="lf-mini-pill">&#128105;&#8205;&#127979; Teacher-Accountable</span>` : ""}
+      `;
+    }
+
+    function updateChecklist() {
+      let total = 0;
+      let catsDone = 0;
+      let hasTeacher = false;
+
+      CATEGORIES.forEach(cat => {
+        const filled = (state.rules[cat.id] || []).filter(r => r.text.trim().length > 0);
+        total += filled.length;
+        if (filled.some(r => r.subject === "Teachers")) hasTeacher = true;
+
+        const dot = document.getElementById(`dotCat${cat.num}`);
+        dot.className = "c-dot" + (filled.length > 0 ? ` ok-${cat.num}` : "");
+        if (filled.length > 0) catsDone++;
+      });
+
+      const pillRules = document.getElementById("pillRuleCount");
+      pillRules.textContent = `Rules: ${total} / 5–6`;
+      pillRules.classList.toggle("done", total >= 5);
+
+      const pillCats = document.getElementById("pillCategories");
+      pillCats.classList.toggle("done", catsDone === 4);
+
+      const pillTwist = document.getElementById("pillTeacherTwist");
+      if (hasTeacher) {
+        pillTwist.className = "m-pill twist-done";
+        pillTwist.innerHTML = "&#127881; Fun Twist Unlocked: Teacher Rule Added!";
+      } else {
+        pillTwist.className = "m-pill";
+        pillTwist.innerHTML = "&#128105;&#8205;&#127979; Fun Twist: Add at least 1 Teacher Rule";
+      }
+    }
+
+    /* ========================================================================
+       DOODLE PAD (HTML5 CANVAS WITH MOUSE + TOUCH + UNDO)
+       ======================================================================== */
+    const canvas = document.getElementById("doodleCanvas");
+    const ctx = canvas.getContext("2d");
+
+    function initDoodlePad() {
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      if (state.doodleDataUrl) {
+        const img = new Image();
+        img.onload = () => {
+          ctx.drawImage(img, 0, 0);
+          pushCanvasHistory();
+        };
+        img.src = state.doodleDataUrl;
+      } else {
+        pushCanvasHistory();
+      }
+
+      // Color Swatches
+      const wrap = document.getElementById("doodleColors");
+      wrap.innerHTML = "";
+      DOODLE_COLORS.forEach(hex => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "swatch-btn" + (doodle.color === hex ? " active" : "");
+        b.style.background = hex;
+        b.addEventListener("click", () => {
+          doodle.color = hex;
+          doodle.eraser = false;
+          document.getElementById("btnEraser").classList.remove("active");
+          wrap.querySelectorAll(".swatch-btn").forEach(x => x.classList.remove("active"));
+          b.classList.add("active");
+        });
+        wrap.appendChild(b);
+      });
+    }
+
+    function pushCanvasHistory() {
+      if (doodle.history.length > 20) doodle.history.shift();
+      doodle.history.push(canvas.toDataURL("image/png"));
+    }
+
+    function getCanvasCoords(e) {
+      const rect = canvas.getBoundingClientRect();
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      return {
+        x: (clientX - rect.left) * (canvas.width / rect.width),
+        y: (clientY - rect.top) * (canvas.height / rect.height)
+      };
+    }
+
+    function startDraw(e) {
+      e.preventDefault();
+      doodle.drawing = true;
+      const pt = getCanvasCoords(e);
+      ctx.beginPath();
+      ctx.moveTo(pt.x, pt.y);
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      ctx.strokeStyle = doodle.eraser ? "#ffffff" : doodle.color;
+      ctx.lineWidth = doodle.eraser ? doodle.size * 2.2 : doodle.size;
+      ctx.lineTo(pt.x + 0.1, pt.y + 0.1);
+      ctx.stroke();
+    }
+
+    function moveDraw(e) {
+      if (!doodle.drawing) return;
+      e.preventDefault();
+      const pt = getCanvasCoords(e);
+      ctx.lineTo(pt.x, pt.y);
+      ctx.stroke();
+    }
+
+    function endDraw() {
+      if (!doodle.drawing) return;
+      doodle.drawing = false;
+      ctx.closePath();
+      pushCanvasHistory();
+      state.doodleDataUrl = canvas.toDataURL("image/png");
+      if (state.logoTab === "doodle") renderLeafletLogo();
+      saveState();
+    }
+
+    canvas.addEventListener("mousedown", startDraw);
+    canvas.addEventListener("mousemove", moveDraw);
+    window.addEventListener("mouseup", endDraw);
+    canvas.addEventListener("touchstart", startDraw, { passive: false });
+    canvas.addEventListener("touchmove", moveDraw, { passive: false });
+    window.addEventListener("touchend", endDraw);
+
+    document.querySelectorAll("#brushSizes .mini-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        doodle.size = Number(btn.dataset.size);
+        document.querySelectorAll("#brushSizes .mini-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+      });
+    });
+
+    document.getElementById("btnEraser").addEventListener("click", e => {
+      doodle.eraser = !doodle.eraser;
+      e.currentTarget.classList.toggle("active", doodle.eraser);
+    });
+
+    document.getElementById("btnUndo").addEventListener("click", () => {
+      if (doodle.history.length > 1) {
+        doodle.history.pop();
+        const prev = doodle.history[doodle.history.length - 1];
+        const img = new Image();
+        img.onload = () => {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          ctx.drawImage(img, 0, 0);
+          state.doodleDataUrl = prev;
+          renderLeafletLogo();
+          saveState();
+        };
+        img.src = prev;
+      }
+    });
+
+    document.getElementById("btnClearCanvas").addEventListener("click", () => {
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      pushCanvasHistory();
+      state.doodleDataUrl = "";
+      renderLeafletLogo();
+      saveState();
+    });
+
+    /* ========================================================================
+       LOGO STUDIO TABS & UPLOAD
+       ======================================================================== */
+    function switchLogoTab(tab) {
+      state.logoTab = tab;
+      document.querySelectorAll(".studio-tab").forEach(t => t.classList.toggle("active", t.dataset.tab === tab));
+      document.querySelectorAll(".studio-pane").forEach(p => p.classList.toggle("active", p.id === `pane-${tab}`));
+      renderLeafletLogo();
+      saveState();
+    }
+
+    document.querySelectorAll(".studio-tab").forEach(t => {
+      t.addEventListener("click", () => switchLogoTab(t.dataset.tab));
+    });
+
+    document.querySelectorAll(".shape-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.badge.shape = btn.dataset.shape;
+        renderBadgeControls();
+        renderLeafletLogo();
+        saveState();
+      });
+    });
+
+    document.getElementById("inputMonogram").addEventListener("input", e => {
+      state.badge.monogram = e.target.value;
+      renderLeafletLogo();
+      saveState();
+    });
+
+    document.getElementById("inputUploadLogo").addEventListener("change", e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        state.uploadDataUrl = ev.target.result;
+        state.logoTab = "upload";
+        document.getElementById("btnRemoveUpload").style.display = "inline-block";
+        renderLeafletLogo();
+        saveState();
+        showToast("Logo image uploaded!");
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById("btnRemoveUpload").addEventListener("click", () => {
+      state.uploadDataUrl = "";
+      document.getElementById("inputUploadLogo").value = "";
+      document.getElementById("btnRemoveUpload").style.display = "none";
+      renderLeafletLogo();
+      saveState();
+    });
+
+    /* ========================================================================
+       DUAL-PRESET TIMER (SYNCED BETWEEN BUILD & PITCH BARS)
+       ======================================================================== */
+    function updateTimerUI() {
+      const m = Math.floor(timer.seconds / 60);
+      const s = timer.seconds % 60;
+      const formatted = `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+
+      document.getElementById("timerReadout").textContent = formatted;
+      document.getElementById("pitchTimerReadout").textContent = formatted;
+
+      document.getElementById("btnTimerToggle").textContent = timer.running ? "Pause" : "Start";
+      document.getElementById("btnPitchTimerToggle").textContent = timer.running ? "Pause" : "Start Pitch";
+
+      document.getElementById("btnPresetBuild").classList.toggle("active", timer.preset === "build");
+      document.getElementById("btnPresetPitch").classList.toggle("active", timer.preset === "pitch");
+
+      [document.getElementById("timerBox"), document.getElementById("pitchTimerBox")].forEach(box => {
+        box.classList.remove("timer-warn", "timer-done");
+        if (timer.seconds === 0) box.classList.add("timer-done");
+        else if (timer.seconds <= 15 && timer.preset === "pitch") box.classList.add("timer-warn");
+        else if (timer.seconds <= 120 && timer.preset === "build") box.classList.add("timer-warn");
+      });
+    }
+
+    function setTimerPreset(preset) {
+      clearInterval(timer.interval);
+      timer.running = false;
+      timer.preset = preset;
+      timer.seconds = preset === "build" ? 11 * 60 : 60;
+      updateTimerUI();
+    }
+
+    function toggleTimer() {
+      if (timer.running) {
+        clearInterval(timer.interval);
+        timer.running = false;
+      } else {
+        if (timer.seconds === 0) timer.seconds = timer.preset === "build" ? 11 * 60 : 60;
+        timer.running = true;
+        timer.interval = setInterval(() => {
+          if (timer.seconds > 0) {
+            timer.seconds--;
+            updateTimerUI();
+          } else {
+            clearInterval(timer.interval);
+            timer.running = false;
+            updateTimerUI();
+            playSoftChime();
+            showToast(timer.preset === "pitch" ? "Time's up! Great pitch!" : "Build time is up!");
+          }
+        }, 1000);
+      }
+      updateTimerUI();
+    }
+
+    document.getElementById("btnPresetBuild").addEventListener("click", () => setTimerPreset("build"));
+    document.getElementById("btnPresetPitch").addEventListener("click", () => setTimerPreset("pitch"));
+    document.getElementById("btnTimerToggle").addEventListener("click", toggleTimer);
+    document.getElementById("btnPitchTimerToggle").addEventListener("click", toggleTimer);
+    document.getElementById("btnTimerReset").addEventListener("click", () => setTimerPreset(timer.preset));
+    document.getElementById("btnPitchTimerReset").addEventListener("click", () => setTimerPreset("pitch"));
+
+    /* ========================================================================
+       MODE SWITCHING, DEMO LOADER, RESET, PRINT & DRAWER
+       ======================================================================== */
+    function setMode(mode) {
+      const isPitch = mode === "pitch";
+      document.body.classList.toggle("pitch-mode", isPitch);
+      document.getElementById("btnBuildMode").classList.toggle("active", !isPitch);
+      document.getElementById("btnPitchMode").classList.toggle("active", isPitch);
+      if (isPitch) {
+        setTimerPreset("pitch");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    }
+
+    document.getElementById("btnBuildMode").addEventListener("click", () => setMode("build"));
+    document.getElementById("btnPitchMode").addEventListener("click", () => setMode("pitch"));
+    document.getElementById("btnBackToEdit").addEventListener("click", () => setMode("build"));
+
+    document.getElementById("inputSchoolName").addEventListener("input", e => {
+      state.schoolName = e.target.value;
+      renderLeaflet();
+      saveState();
+    });
+
+    document.getElementById("inputSlogan").addEventListener("input", e => {
+      state.slogan = e.target.value;
+      renderLeaflet();
+      saveState();
+    });
+
+    // Load Example ("Pajama Polyglots")
+    document.getElementById("btnLoadDemo").addEventListener("click", () => {
+      state = {
+        schoolName: "Pajama Polyglots",
+        slogan: "Real fluency from your sofa — zero stress, maximum laughs.",
+        vibe: "cafe",
+        logoTab: "badge",
+        badge: {
+          shape: "shield",
+          icon: "coffee",
+          bg: "#f59e0b",
+          fg: "#ffffff",
+          monogram: "EST. 2026"
+        },
+        doodleDataUrl: "",
+        uploadDataUrl: "",
+        rules: {
+          cat1: [
+            { id: uid(), subject: "Students", text: "Students mustn't laugh at anyone's pronunciation mistakes." },
+            { id: uid(), subject: "Teachers", text: "Teachers are required to start every Monday lesson with a funny meme." }
+          ],
+          cat2: [
+            { id: uid(), subject: "Students", text: "Students are supposed to speak only in English, even during coffee breaks." }
+          ],
+          cat3: [
+            { id: uid(), subject: "Students", text: "Learners ought to watch one English YouTube video or podcast episode a day." }
+          ],
+          cat4: [
+            { id: uid(), subject: "Students", text: "You needn't wear formal clothes — hoodies and pajamas are always welcome!" },
+            { id: uid(), subject: "Students", text: "Adult learners aren't required to complete daily homework when work gets busy." }
+          ]
+        }
+      };
+      syncAllUI();
+      saveState();
+      showToast("Loaded example: Pajama Polyglots!");
+    });
+
+    // Clear / Reset
+    document.getElementById("btnClearAll").addEventListener("click", () => {
+      state = getDefaultState();
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      doodle.history = [];
+      pushCanvasHistory();
+      document.getElementById("btnRemoveUpload").style.display = "none";
+      syncAllUI();
+      saveState();
+      showToast("Leaflet cleared — ready for a fresh start!");
+    });
+
+    document.getElementById("btnPrint").addEventListener("click", () => window.print());
+
+    // Cheat Sheet Drawer
+    const elDrawer = document.getElementById("cheatDrawer");
+    const elBackdrop = document.getElementById("drawerBackdrop");
+    function toggleDrawer(open) {
+      elDrawer.classList.toggle("open", open);
+      elBackdrop.classList.toggle("open", open);
+      elDrawer.setAttribute("aria-hidden", String(!open));
+    }
+    document.getElementById("btnCheatSheet").addEventListener("click", () => toggleDrawer(true));
+    document.getElementById("btnCloseDrawer").addEventListener("click", () => toggleDrawer(false));
+    elBackdrop.addEventListener("click", () => toggleDrawer(false));
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape" && elDrawer.classList.contains("open")) toggleDrawer(false);
+    });
+
+    /* ========================================================================
+       HELPERS & INITIALIZATION
+       ======================================================================== */
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function escapeAttr(str) {
+      return escapeHtml(str).replace(/'/g, "&#39;");
+    }
+
+    function syncAllUI() {
+      document.getElementById("inputSchoolName").value = state.schoolName || "";
+      document.getElementById("inputSlogan").value = state.slogan || "";
+      renderVibePills();
+      renderBadgeControls();
+      switchLogoTab(state.logoTab || "badge");
+      renderRuleBuilder();
+      renderLeaflet();
+      updateChecklist();
+    }
+
+    loadState();
+    initDoodlePad();
+    syncAllUI();
+    updateTimerUI();
+  </script>
+</body>
+</html>

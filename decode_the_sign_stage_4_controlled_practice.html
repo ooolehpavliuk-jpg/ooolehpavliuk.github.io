@@ -1,0 +1,1995 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Decode the Sign — Stage 4 Controlled Practice (B1+/B2)</title>
+  <style>
+    /* ==========================================================================
+       DESIGN TOKENS & RESET
+       ========================================================================== */
+    :root {
+      --bg-page: #f4f6fb;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f8fafc;
+      --border-light: #e2e8f0;
+      --border-med: #cbd5e1;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --text-soft: #64748b;
+
+      /* Strength Category Colors */
+      --str-necessary-bg: #eef2ff;
+      --str-necessary-border: #818cf8;
+      --str-necessary-text: #3730a3;
+      --str-necessary-solid: #4f46e5;
+
+      --str-forbid-bg: #fef2f2;
+      --str-forbid-border: #f87171;
+      --str-forbid-text: #991b1b;
+      --str-forbid-solid: #dc2626;
+
+      --str-broken-bg: #fffbeb;
+      --str-broken-border: #fbbf24;
+      --str-broken-text: #92400e;
+      --str-broken-solid: #d97706;
+
+      --str-advice-bg: #ecfdf5;
+      --str-advice-border: #34d399;
+      --str-advice-text: #065f46;
+      --str-advice-solid: #059669;
+
+      --str-optional-bg: #f5f3ff;
+      --str-optional-border: #a78bfa;
+      --str-optional-text: #5b21b6;
+      --str-optional-solid: #7c3aed;
+
+      /* Feedback Colors */
+      --ok-bg: #ecfdf5;
+      --ok-border: #10b981;
+      --ok-text: #065f46;
+
+      --warn-bg: #fffbeb;
+      --warn-border: #f59e0b;
+      --warn-text: #92400e;
+
+      --err-bg: #fef2f2;
+      --err-border: #ef4444;
+      --err-text: #991b1b;
+
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 4px 14px rgba(15, 23, 42, 0.07), 0 2px 4px rgba(15, 23, 42, 0.04);
+      --shadow-focus: 0 0 0 3px rgba(79, 70, 229, 0.28);
+
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: var(--font-sans);
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input {
+      font-family: inherit;
+    }
+
+    /* ==========================================================================
+       STICKY TOP TOOLBAR
+       ========================================================================== */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border-light);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .topbar-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 10px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #4f46e5, #7c3aed);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 18px;
+      flex-shrink: 0;
+      box-shadow: 0 2px 6px rgba(79, 70, 229, 0.3);
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 1.125rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text-main);
+      line-height: 1.2;
+    }
+
+    .brand-subtitle {
+      margin: 0;
+      font-size: 0.78rem;
+      color: var(--text-soft);
+      font-weight: 500;
+    }
+
+    .toolbar-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .progress-pills {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-light);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .progress-pill-val {
+      color: #4f46e5;
+    }
+
+    .progress-sep {
+      color: var(--border-med);
+    }
+
+    /* Segmented View Toggle */
+    .segmented {
+      display: inline-flex;
+      background: #eef2f6;
+      padding: 3px;
+      border-radius: 10px;
+      border: 1px solid var(--border-light);
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      padding: 5px 11px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .seg-btn.active {
+      background: #ffffff;
+      color: var(--text-main);
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.1);
+    }
+
+    /* Switch Toggles */
+    .switch-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-main);
+      cursor: pointer;
+      user-select: none;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-light);
+      padding: 5px 10px;
+      border-radius: 10px;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .switch-label:hover {
+      border-color: var(--border-med);
+    }
+
+    .switch-input {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 34px;
+      height: 19px;
+      background: #cbd5e1;
+      border-radius: 999px;
+      position: relative;
+      cursor: pointer;
+      transition: background 0.2s ease;
+      margin: 0;
+    }
+
+    .switch-input::after {
+      content: "";
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 15px;
+      height: 15px;
+      background: #fff;
+      border-radius: 50%;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+      transition: transform 0.2s ease;
+    }
+
+    .switch-input:checked {
+      background: #4f46e5;
+    }
+
+    .switch-input:checked::after {
+      transform: translateX(15px);
+    }
+
+    .switch-input.model-switch:checked {
+      background: #059669;
+    }
+
+    .btn-reset {
+      border: 1px solid var(--border-med);
+      background: #ffffff;
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-reset:hover {
+      background: #fef2f2;
+      color: #dc2626;
+      border-color: #fca5a5;
+    }
+
+    .btn-shuffle {
+      border: 1px solid #c7d2fe;
+      background: #eef2ff;
+      color: #3730a3;
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-shuffle:hover {
+      background: #e0e7ff;
+      border-color: #818cf8;
+      transform: translateY(-1px);
+    }
+
+    /* ==========================================================================
+       MAIN CONTAINER & HOW TO PLAY STRIP
+       ========================================================================== */
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 16px 20px 60px;
+    }
+
+    .howto-strip {
+      background: #ffffff;
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      margin-bottom: 14px;
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+
+    .howto-header {
+      width: 100%;
+      border: none;
+      background: transparent;
+      padding: 9px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: #3730a3;
+      text-align: left;
+    }
+
+    .howto-header:hover {
+      background: #f8fafc;
+    }
+
+    .howto-body {
+      padding: 0 16px 12px;
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      border-top: 1px solid #f1f5f9;
+      padding-top: 10px;
+    }
+
+    .howto-body.hidden {
+      display: none;
+    }
+
+    .howto-step {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .step-num {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #eef2ff;
+      color: #4f46e5;
+      font-size: 0.72rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* ==========================================================================
+       INTERACTIVE PALETTE DOCK (STRENGTH + WORD BANK)
+       ========================================================================== */
+    .dock {
+      background: #ffffff;
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      padding: 14px 16px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow-md);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    @media (max-width: 900px) {
+      .dock {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .palette-box {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+    }
+
+    .palette-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      gap: 8px;
+    }
+
+    .palette-title {
+      font-size: 0.8rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      margin: 0;
+    }
+
+    .palette-hint {
+      font-size: 0.72rem;
+      color: var(--text-soft);
+      font-weight: 500;
+    }
+
+    .chip-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* Strength Badges */
+    .strength-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      border: 1.5px solid transparent;
+      cursor: grab;
+      user-select: none;
+      transition: transform 0.12s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+    }
+
+    .strength-chip:active {
+      cursor: grabbing;
+    }
+
+    .strength-chip:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 3px 8px rgba(15, 23, 42, 0.08);
+    }
+
+    .strength-chip.selected {
+      box-shadow: 0 0 0 3px rgba(15, 23, 42, 0.18), 0 0 0 5px #4f46e5;
+      transform: translateY(-1px);
+    }
+
+    .str-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .str-necessary { background: var(--str-necessary-bg); border-color: var(--str-necessary-border); color: var(--str-necessary-text); }
+    .str-necessary .str-dot { background: var(--str-necessary-solid); }
+
+    .str-forbid { background: var(--str-forbid-bg); border-color: var(--str-forbid-border); color: var(--str-forbid-text); }
+    .str-forbid .str-dot { background: var(--str-forbid-solid); }
+
+    .str-broken { background: var(--str-broken-bg); border-color: var(--str-broken-border); color: var(--str-broken-text); }
+    .str-broken .str-dot { background: var(--str-broken-solid); }
+
+    .str-advice { background: var(--str-advice-bg); border-color: var(--str-advice-border); color: var(--str-advice-text); }
+    .str-advice .str-dot { background: var(--str-advice-solid); }
+
+    .str-optional { background: var(--str-optional-bg); border-color: var(--str-optional-border); color: var(--str-optional-text); }
+    .str-optional .str-dot { background: var(--str-optional-solid); }
+
+    /* Word Bank Chips */
+    .word-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      background: #ffffff;
+      color: #1e293b;
+      border: 1.5px solid #cbd5e1;
+      cursor: grab;
+      user-select: none;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+      transition: all 0.14s ease;
+    }
+
+    .word-chip:active {
+      cursor: grabbing;
+    }
+
+    .word-chip:hover {
+      border-color: #6366f1;
+      color: #3730a3;
+      transform: translateY(-1px);
+    }
+
+    .word-chip.selected {
+      background: #eef2ff;
+      border-color: #4f46e5;
+      color: #312e81;
+      box-shadow: var(--shadow-focus);
+      transform: translateY(-1px);
+    }
+
+    .word-chip.is-used {
+      background: #f8fafc;
+      border-color: #94a3b8;
+      color: #475569;
+    }
+
+    .usage-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: #4f46e5;
+      color: #ffffff;
+      font-size: 0.68rem;
+      font-weight: 800;
+    }
+
+    /* Active Selection Status Bar */
+    .selection-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #eef2ff;
+      border: 1px solid #c7d2fe;
+      color: #312e81;
+      padding: 8px 14px;
+      border-radius: var(--radius-md);
+      margin-bottom: 16px;
+      font-size: 0.84rem;
+      font-weight: 600;
+    }
+
+    .selection-banner.visible {
+      display: flex;
+    }
+
+    .btn-clear-sel {
+      border: none;
+      background: #ffffff;
+      color: #4f46e5;
+      font-weight: 700;
+      font-size: 0.76rem;
+      padding: 4px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    /* ==========================================================================
+       CARDS GRID & SPOTLIGHT VIEW
+       ========================================================================== */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    @media (max-width: 860px) {
+      .cards-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .cards-grid.spotlight-mode {
+      grid-template-columns: 1fr;
+      max-width: 740px;
+      margin: 0 auto;
+    }
+
+    .spotlight-nav {
+      display: none;
+      max-width: 740px;
+      margin: 0 auto 14px;
+      align-items: center;
+      justify-content: space-between;
+      background: #ffffff;
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 8px 14px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .spotlight-nav.visible {
+      display: flex;
+    }
+
+    .nav-btn {
+      border: 1px solid var(--border-med);
+      background: #ffffff;
+      color: var(--text-main);
+      font-weight: 700;
+      font-size: 0.84rem;
+      padding: 6px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .nav-btn:hover:not(:disabled) {
+      background: #eef2ff;
+      border-color: #818cf8;
+      color: #3730a3;
+    }
+
+    .nav-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .spotlight-dots {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .spot-dot {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 1.5px solid var(--border-med);
+      background: #ffffff;
+      color: var(--text-muted);
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s ease;
+    }
+
+    .spot-dot.active {
+      background: #4f46e5;
+      border-color: #4f46e5;
+      color: #ffffff;
+    }
+
+    .spot-dot.done:not(.active) {
+      background: #ecfdf5;
+      border-color: #34d399;
+      color: #065f46;
+    }
+
+    /* ==========================================================================
+       INDIVIDUAL SIGN CARD
+       ========================================================================== */
+    .sign-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .sign-card.hidden-spotlight {
+      display: none;
+    }
+
+    .card-header {
+      padding: 12px 16px;
+      border-bottom: 1px solid #f1f5f9;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #fafbff;
+    }
+
+    .card-title-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .sign-num {
+      background: #0f172a;
+      color: #ffffff;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 6px;
+      letter-spacing: 0.03em;
+    }
+
+    .card-name {
+      font-size: 0.94rem;
+      font-weight: 800;
+      color: var(--text-main);
+      margin: 0;
+    }
+
+    .context-pill {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: #475569;
+      background: #f1f5f9;
+      border: 1px solid #e2e8f0;
+      padding: 3px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    /* SVG Illustration Frame */
+    .svg-stage {
+      padding: 14px 16px;
+      background: #f8fafc;
+      border-bottom: 1px solid #f1f5f9;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .svg-stage svg {
+      width: 100%;
+      max-width: 380px;
+      height: auto;
+      display: block;
+      filter: drop-shadow(0 4px 8px rgba(15, 23, 42, 0.08));
+    }
+
+    /* Interactive Workspace inside Card */
+    .card-body {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      flex: 1;
+    }
+
+    .step-block {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .step-label {
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-soft);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* Drop Zones */
+    .drop-zone {
+      min-height: 44px;
+      border: 2px dashed #cbd5e1;
+      border-radius: var(--radius-sm);
+      background: #f8fafc;
+      padding: 6px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      position: relative;
+    }
+
+    .drop-zone:hover {
+      border-color: #818cf8;
+      background: #f5f7ff;
+    }
+
+    .drop-zone.drag-over,
+    .drop-zone.target-ready {
+      border-color: #4f46e5;
+      background: #eef2ff;
+      box-shadow: inset 0 0 0 1px #4f46e5;
+    }
+
+    .drop-zone.filled {
+      border-style: solid;
+      border-color: #cbd5e1;
+      background: #ffffff;
+      justify-content: flex-start;
+      padding: 5px 8px;
+    }
+
+    .drop-placeholder {
+      font-size: 0.8rem;
+      color: #94a3b8;
+      font-weight: 600;
+      pointer-events: none;
+    }
+
+    /* Placed Chip inside Drop Zone */
+    .placed-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      border: 1.5px solid transparent;
+      cursor: pointer;
+    }
+
+    .placed-chip.phrase-placed {
+      border-radius: 8px;
+      background: #eef2ff;
+      border-color: #818cf8;
+      color: #312e81;
+    }
+
+    .remove-x {
+      font-size: 0.85rem;
+      line-height: 1;
+      opacity: 0.65;
+      font-weight: 800;
+    }
+
+    .placed-chip:hover .remove-x {
+      opacity: 1;
+    }
+
+    /* Sentence Builder Row */
+    .sentence-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .subject-chip {
+      background: #0f172a;
+      color: #ffffff;
+      font-size: 0.86rem;
+      font-weight: 700;
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .phrase-drop {
+      min-width: 155px;
+      flex: 0 1 auto;
+    }
+
+    .sentence-input {
+      flex: 1 1 190px;
+      min-width: 170px;
+      height: 44px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: var(--radius-sm);
+      padding: 0 12px;
+      font-size: 0.88rem;
+      color: var(--text-main);
+      background: #ffffff;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .sentence-input:focus {
+      outline: none;
+      border-color: #4f46e5;
+      box-shadow: var(--shadow-focus);
+    }
+
+    .sentence-input::placeholder {
+      color: #94a3b8;
+      font-size: 0.82rem;
+    }
+
+    /* Live Read-Aloud Preview */
+    .live-preview {
+      display: none;
+      background: #f8fafc;
+      border-left: 3px solid #4f46e5;
+      padding: 8px 12px;
+      border-radius: 0 8px 8px 0;
+      font-size: 0.9rem;
+      color: var(--text-main);
+    }
+
+    .live-preview.visible {
+      display: block;
+    }
+
+    .live-preview-label {
+      font-size: 0.7rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #64748b;
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    .live-preview strong {
+      color: #3730a3;
+    }
+
+    /* Grading & Trap Feedback Pills */
+    .feedback-box {
+      display: none;
+      padding: 8px 11px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      line-height: 1.4;
+      border: 1px solid transparent;
+    }
+
+    .feedback-box.visible {
+      display: block;
+    }
+
+    .feedback-ok {
+      background: var(--ok-bg);
+      border-color: var(--ok-border);
+      color: var(--ok-text);
+    }
+
+    .feedback-warn {
+      background: var(--warn-bg);
+      border-color: var(--warn-border);
+      color: var(--warn-text);
+    }
+
+    .feedback-err {
+      background: var(--err-bg);
+      border-color: var(--err-border);
+      color: var(--err-text);
+    }
+
+    .trap-pill {
+      display: none;
+      background: #fff7ed;
+      border: 1.5px solid #fb923c;
+      color: #9a3412;
+      padding: 7px 11px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    .trap-pill.visible {
+      display: flex;
+      align-items: flex-start;
+      gap: 7px;
+    }
+
+    /* Drop Zone Grade Borders */
+    .drop-zone.grade-ok {
+      border-color: var(--ok-border) !important;
+      background: var(--ok-bg) !important;
+    }
+
+    .drop-zone.grade-warn {
+      border-color: var(--warn-border) !important;
+      background: var(--warn-bg) !important;
+    }
+
+    .drop-zone.grade-err {
+      border-color: var(--err-border) !important;
+      background: var(--err-bg) !important;
+    }
+
+    /* Model Answer & B2 Note Box */
+    .model-box {
+      display: none;
+      background: #f0fdf4;
+      border: 1px solid #86efac;
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 0.84rem;
+    }
+
+    .model-box.visible {
+      display: block;
+    }
+
+    .model-sentence {
+      color: #14532d;
+      margin: 0 0 5px;
+      font-weight: 600;
+    }
+
+    .model-sentence strong {
+      background: #dcfce7;
+      padding: 1px 5px;
+      border-radius: 4px;
+      color: #166534;
+    }
+
+    .model-note {
+      margin: 0;
+      font-size: 0.78rem;
+      color: #166534;
+      opacity: 0.92;
+    }
+
+    /* Toast Notification (replaces alert/confirm) */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #0f172a;
+      color: #ffffff;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.2);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 100;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ======================================================================
+       STICKY TOP TOOLBAR
+       ====================================================================== -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">S4</div>
+        <div>
+          <h1 class="brand-title">Decode the Sign</h1>
+          <p class="brand-subtitle">Stage 4 &middot; Controlled Practice (B1+/B2 Obligations)</p>
+        </div>
+      </div>
+
+      <div class="toolbar-controls">
+        <div class="progress-pills" aria-live="polite">
+          <span>Strengths: <strong class="progress-pill-val" id="strengthCount">0/6</strong></span>
+          <span class="progress-sep">|</span>
+          <span>Phrases: <strong class="progress-pill-val" id="phraseCount">0/6</strong></span>
+        </div>
+
+        <div class="segmented" role="group" aria-label="View Mode">
+          <button type="button" class="seg-btn active" id="btnGridView">Grid View</button>
+          <button type="button" class="seg-btn" id="btnSpotlightView">Spotlight View</button>
+        </div>
+
+        <label class="switch-label">
+          <input type="checkbox" class="switch-input" id="toggleCheck" />
+          <span>Check Answers</span>
+        </label>
+
+        <label class="switch-label">
+          <input type="checkbox" class="switch-input model-switch" id="toggleModels" />
+          <span>Model Answers</span>
+        </label>
+
+        <button type="button" class="btn-shuffle" id="btnShuffle">&#128256; Shuffle Options</button>
+
+        <button type="button" class="btn-reset" id="btnReset">Reset</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ======================================================================
+       MAIN WORKSPACE
+       ====================================================================== -->
+  <main class="container">
+
+    <!-- Collapsible How-to-Play Strip -->
+    <section class="howto-strip" aria-label="Instructions">
+      <button type="button" class="howto-header" id="btnToggleHowto" aria-expanded="true">
+        <span>&#128161; How to Play (Pair Work &amp; Zoom)</span>
+        <span id="howtoChevron">Hide &#9650;</span>
+      </button>
+      <div class="howto-body" id="howtoBody">
+        <div class="howto-step"><span class="step-num">1</span> Discuss the sign &amp; drag (or click) a <strong>Strength badge</strong>.</div>
+        <div class="howto-step"><span class="step-num">2</span> Drag (or click) a phrase from the <strong>Word Bank</strong> &amp; finish the rule.</div>
+        <div class="howto-step"><span class="step-num">3</span> Toggle <strong>Check Answers</strong> when ready!</div>
+      </div>
+    </section>
+
+    <!-- Dual-Mode Palette Dock -->
+    <section class="dock" aria-label="Draggable Palettes">
+      <!-- Palette A: Strength Ratings -->
+      <div class="palette-box">
+        <div class="palette-head">
+          <h2 class="palette-title">1. Strength Rating Palette</h2>
+          <span class="palette-hint">Drag or click to place</span>
+        </div>
+        <div class="chip-list" id="strengthPalette"></div>
+      </div>
+
+      <!-- Palette B: Word Bank -->
+      <div class="palette-box">
+        <div class="palette-head">
+          <h2 class="palette-title">2. Word Bank (2 extras)</h2>
+          <span class="palette-hint">Watch register &amp; form</span>
+        </div>
+        <div class="chip-list" id="wordBankPalette"></div>
+      </div>
+    </section>
+
+    <!-- Active Click-to-Place Selection Banner -->
+    <div class="selection-banner" id="selectionBanner" role="status" aria-live="polite">
+      <span id="selectionText">Selected: —</span>
+      <button type="button" class="btn-clear-sel" id="btnClearSelection">Cancel Selection</button>
+    </div>
+
+    <!-- Spotlight Navigation Bar (Visible only in Spotlight View) -->
+    <nav class="spotlight-nav" id="spotlightNav" aria-label="Sign Navigation">
+      <button type="button" class="nav-btn" id="btnPrevCard">&larr; Previous</button>
+      <div class="spotlight-dots" id="spotlightDots"></div>
+      <button type="button" class="nav-btn" id="btnNextCard">Next &rarr;</button>
+    </nav>
+
+    <!-- 6 Sign Cards Container -->
+    <section class="cards-grid" id="cardsGrid" aria-label="Sign Cards"></section>
+
+  </main>
+
+  <!-- Toast Message -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    /* ========================================================================
+       DATA DEFINITIONS (MIXED DEFAULT ORDER)
+       ======================================================================== */
+    const STRENGTHS = [
+      { id: "advice",    label: "Good idea (advice)",           cls: "str-advice" },
+      { id: "optional",  label: "Not necessary (up to you)",    cls: "str-optional" },
+      { id: "necessary", label: "Really necessary (no choice)", cls: "str-necessary" },
+      { id: "broken",    label: "Rule, not always followed",    cls: "str-broken" },
+      { id: "forbid",    label: "Do NOT do it! (not allowed)",  cls: "str-forbid" }
+    ];
+
+    const WORD_BANK = [
+      "have to",
+      "needn't",
+      "mustn't",
+      "are required to",
+      "ought to",
+      "aren't required to",
+      "are supposed to",
+      "are meant to"
+    ];
+
+    const CARDS = [
+      {
+        id: 3,
+        title: "Office Kitchen Sticky Note",
+        context: "Rule often ignored",
+        subject: "Employees",
+        placeholder: "e.g. wash their own cups.",
+        correctStrength: "broken",
+        bestPhrases: ["are supposed to", "are meant to"],
+        altPhrases: {},
+        modelSentence: "Employees <strong>are supposed to / are meant to</strong> wash their own cups.",
+        teacherNote: "Always include <em>be</em> + <em>-ed</em> (<em>are supposed to</em>). Natural speech: /səˈpəʊstə/ and /ˈmentə/.",
+        svg: `
+          <svg viewBox="0 0 360 155" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Office Kitchen Sticky Note: Wash your own cup! Everyone forgets!">
+            <g transform="rotate(-1.3 180 78)">
+              <rect x="24" y="14" width="312" height="130" rx="6" fill="#fef08a" stroke="#eab308" stroke-width="1.5"/>
+              <!-- Translucent Tape -->
+              <rect x="146" y="4" width="68" height="20" rx="2" fill="#e2e8f0" opacity="0.78" stroke="#cbd5e1" stroke-width="1"/>
+              <!-- Mug in Sink -->
+              <g transform="translate(42, 42)">
+                <ellipse cx="44" cy="70" rx="40" ry="12" fill="#cbd5e1" stroke="#94a3b8" stroke-width="1.5"/>
+                <rect x="22" y="34" width="36" height="34" rx="5" fill="#ffffff" stroke="#64748b" stroke-width="2"/>
+                <path d="M58 42 C70 42, 70 60, 58 60" fill="none" stroke="#64748b" stroke-width="3.5" stroke-linecap="round"/>
+                <ellipse cx="40" cy="36" rx="16" ry="4" fill="#92400e"/>
+                <!-- Steam / Bubbles -->
+                <path d="M32 24 Q35 16 32 10" fill="none" stroke="#d97706" stroke-width="2" stroke-linecap="round"/>
+                <path d="M44 22 Q47 14 44 8" fill="none" stroke="#d97706" stroke-width="2" stroke-linecap="round"/>
+                <circle cx="14" cy="54" r="3" fill="#38bdf8" opacity="0.8"/>
+                <circle cx="72" cy="52" r="2.5" fill="#38bdf8" opacity="0.8"/>
+              </g>
+              <!-- Handwritten-style Text -->
+              <text x="144" y="64" font-size="19" font-weight="800" fill="#713f12" font-family="Comic Sans MS, Chalkboard SE, cursive, sans-serif">Wash your own cup!</text>
+              <text x="144" y="92" font-size="13.5" font-style="italic" font-weight="600" fill="#a16207">...(everyone forgets!)</text>
+              <text x="144" y="122" font-size="11" font-weight="700" fill="#854d0e">&mdash; Office Kitchen Team</text>
+            </g>
+          </svg>
+        `
+      },
+      {
+        id: 6,
+        title: "Company HR Memo",
+        context: "Official policy",
+        subject: "Staff",
+        placeholder: "e.g. come to the office on Fridays.",
+        correctStrength: "optional",
+        bestPhrases: ["aren't required to"],
+        altPhrases: {
+          "needn't": "Correct meaning! 'aren't required to' best matches official HR policy style."
+        },
+        modelSentence: "Staff <strong>aren't required to</strong> come to the office on Fridays.",
+        teacherNote: "Contrast with the Library Sign: <em>aren't required to</em> = optional (up to you), whereas <em>mustn't</em> = strictly forbidden.",
+        svg: `
+          <svg viewBox="0 0 360 155" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Company HR Memo: Hybrid Policy, Friday office attendance is optional">
+            <rect x="6" y="6" width="348" height="143" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="2.5"/>
+            <!-- Header Accent Bar -->
+            <rect x="6" y="6" width="348" height="12" rx="6" fill="#6366f1"/>
+            <rect x="6" y="12" width="348" height="6" fill="#6366f1"/>
+            <text x="24" y="38" font-size="10.5" font-weight="800" fill="#6366f1" letter-spacing="1.2">HUMAN RESOURCES &bull; MEMO #204</text>
+            <line x1="24" y1="46" x2="336" y2="46" stroke="#e2e8f0" stroke-width="1.5"/>
+            <!-- Laptop + Sofa Icons -->
+            <g transform="translate(24, 58)">
+              <!-- Laptop -->
+              <rect x="6" y="8" width="44" height="30" rx="4" fill="#334155"/>
+              <rect x="10" y="12" width="36" height="22" rx="2" fill="#e0e7ff"/>
+              <path d="M0 40 L56 40 L52 46 L4 46 Z" fill="#94a3b8"/>
+              <!-- Plus -->
+              <text x="64" y="34" font-size="16" font-weight="800" fill="#6366f1">+</text>
+              <!-- Sofa -->
+              <rect x="82" y="20" width="38" height="18" rx="5" fill="#8b5cf6"/>
+              <rect x="78" y="28" width="8" height="16" rx="3" fill="#6d28d9"/>
+              <rect x="116" y="28" width="8" height="16" rx="3" fill="#6d28d9"/>
+              <rect x="82" y="34" width="38" height="10" rx="3" fill="#7c3aed"/>
+            </g>
+            <!-- Text -->
+            <text x="164" y="76" font-size="15" font-weight="900" fill="#0f172a">HYBRID POLICY</text>
+            <text x="164" y="98" font-size="13" font-weight="600" fill="#334155">Friday office attendance</text>
+            <text x="164" y="116" font-size="13" font-weight="800" fill="#6d28d9">is optional</text>
+          </svg>
+        `
+      },
+      {
+        id: 4,
+        title: "Classroom Poster",
+        context: "Smart, sensible advice",
+        subject: "Learners",
+        placeholder: "e.g. listen to English podcasts for 10 mins a day.",
+        correctStrength: "advice",
+        bestPhrases: ["ought to"],
+        altPhrases: {},
+        modelSentence: "Learners <strong>ought to</strong> listen to English podcasts for 10 minutes a day.",
+        teacherNote: "Slightly more formal/considered advice than <em>should</em>. Don't forget <em>to</em>! Pronounced /ˈɔːtə/.",
+        svg: `
+          <svg viewBox="0 0 360 155" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Classroom Poster: Pro Tip, Listen to 10 mins of English podcasts daily">
+            <rect x="6" y="6" width="348" height="143" rx="14" fill="#0d9488"/>
+            <circle cx="325" cy="28" r="44" fill="#14b8a6" opacity="0.45"/>
+            <circle cx="38" cy="138" r="36" fill="#0f766e" opacity="0.55"/>
+            <!-- Headphones & Lightbulb -->
+            <g transform="translate(26, 28)">
+              <!-- Lightbulb glow -->
+              <circle cx="48" cy="48" r="36" fill="#fef08a" opacity="0.22"/>
+              <!-- Headphones arc -->
+              <path d="M18 54 A30 30 0 0 1 78 54" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round"/>
+              <rect x="11" y="48" width="13" height="24" rx="6" fill="#fbbf24"/>
+              <rect x="72" y="48" width="13" height="24" rx="6" fill="#fbbf24"/>
+              <!-- Lightbulb inside -->
+              <circle cx="48" cy="50" r="14" fill="#fde047"/>
+              <rect x="42" y="63" width="12" height="8" rx="2" fill="#e2e8f0"/>
+              <line x1="48" y1="26" x2="48" y2="31" stroke="#fde047" stroke-width="2.5" stroke-linecap="round"/>
+              <line x1="30" y1="36" x2="34" y2="39" stroke="#fde047" stroke-width="2.5" stroke-linecap="round"/>
+              <line x1="66" y1="36" x2="62" y2="39" stroke="#fde047" stroke-width="2.5" stroke-linecap="round"/>
+            </g>
+            <!-- Text -->
+            <rect x="132" y="26" width="84" height="22" rx="11" fill="#fde047"/>
+            <text x="174" y="41" text-anchor="middle" font-size="11.5" font-weight="900" fill="#0f172a" letter-spacing="0.8">PRO TIP</text>
+            <text x="132" y="74" font-size="16" font-weight="800" fill="#ffffff">Listen to 10 mins of</text>
+            <text x="132" y="96" font-size="16" font-weight="800" fill="#fef08a">English podcasts daily</text>
+            <text x="132" y="122" font-size="11.5" font-weight="600" fill="#ccfbf1">Small daily habits = faster fluency!</text>
+          </svg>
+        `
+      },
+      {
+        id: 2,
+        title: "Library Wall Sign",
+        context: "Strictly forbidden",
+        subject: "You",
+        placeholder: "e.g. make phone calls in the silent zone.",
+        correctStrength: "forbid",
+        bestPhrases: ["mustn't"],
+        altPhrases: {},
+        modelSentence: "You <strong>mustn't</strong> make phone calls in the silent zone.",
+        teacherNote: "Trap check: <em>mustn't</em> means forbidden (NOT optional). Watch the silent first <em>t</em>: /ˈmʌsnt/.",
+        svg: `
+          <svg viewBox="0 0 360 155" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Library Wall Sign: Silent Zone, No Phone Calls">
+            <rect x="6" y="6" width="348" height="143" rx="14" fill="#ffffff" stroke="#dc2626" stroke-width="4"/>
+            <rect x="6" y="6" width="348" height="32" rx="10" fill="#dc2626"/>
+            <rect x="6" y="24" width="348" height="14" fill="#dc2626"/>
+            <text x="180" y="27" text-anchor="middle" font-size="13" font-weight="900" fill="#ffffff" letter-spacing="2">SILENT ZONE</text>
+            <!-- Prohibition Phone Icon -->
+            <g transform="translate(46, 52)">
+              <rect x="25" y="14" width="30" height="52" rx="5" fill="#1e293b"/>
+              <rect x="29" y="21" width="22" height="35" rx="2" fill="#e2e8f0"/>
+              <circle cx="40" cy="61" r="2.2" fill="#94a3b8"/>
+              <!-- Red No Symbol -->
+              <circle cx="40" cy="40" r="34" fill="none" stroke="#dc2626" stroke-width="7"/>
+              <line x1="16" y1="16" x2="64" y2="64" stroke="#dc2626" stroke-width="7" stroke-linecap="round"/>
+            </g>
+            <!-- Text -->
+            <text x="148" y="88" font-size="22" font-weight="900" fill="#991b1b">NO PHONE CALLS</text>
+            <text x="148" y="112" font-size="13" font-weight="600" fill="#475569">Please switch devices to silent</text>
+            <text x="148" y="130" font-size="11" font-weight="700" fill="#dc2626">CENTRAL STUDY LIBRARY</text>
+          </svg>
+        `
+      },
+      {
+        id: 5,
+        title: "Online Course Welcome Banner",
+        context: "Reassuring, casual",
+        subject: "You",
+        placeholder: "e.g. wear formal clothes to class.",
+        correctStrength: "optional",
+        bestPhrases: ["needn't"],
+        altPhrases: {
+          "aren't required to": "Correct meaning! 'needn't' sounds warmer and more reassuring here."
+        },
+        modelSentence: "You <strong>needn't</strong> wear formal clothes to class.",
+        teacherNote: "Grammar trap: <strong>NO 'to'</strong> after <em>needn't</em> (say <em>needn't wear</em>, NOT <em>needn't to wear</em>). Crisp ending: /ˈniːdnt/.",
+        svg: `
+          <svg viewBox="0 0 360 155" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Online Course Welcome Banner: Zero Dress Code! Come as you are.">
+            <defs>
+              <linearGradient id="cozyGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#4338ca"/>
+                <stop offset="100%" stop-color="#e11d48"/>
+              </linearGradient>
+            </defs>
+            <rect x="6" y="6" width="348" height="143" rx="14" fill="url(#cozyGrad)"/>
+            <!-- Sparkle stars -->
+            <text x="316" y="34" font-size="16" fill="#fde047">&#10022;</text>
+            <text x="330" y="54" font-size="11" fill="#fbcfe8">&#10022;</text>
+            <text x="24" y="32" font-size="12" fill="#fde047">&#10022;</text>
+            <!-- Cozy Hoodie + Mug -->
+            <g transform="translate(26, 36)">
+              <!-- Hoodie body -->
+              <path d="M22 24 C22 10, 54 10, 54 24 L66 36 L58 76 L18 76 L10 36 Z" fill="#f8fafc" opacity="0.95"/>
+              <path d="M28 24 C28 16, 48 16, 48 24" fill="none" stroke="#c7d2fe" stroke-width="3"/>
+              <line x1="34" y1="28" x2="34" y2="44" stroke="#6366f1" stroke-width="2" stroke-linecap="round"/>
+              <line x1="42" y1="28" x2="42" y2="44" stroke="#6366f1" stroke-width="2" stroke-linecap="round"/>
+              <rect x="24" y="54" width="28" height="15" rx="4" fill="#e0e7ff"/>
+              <!-- Small Coffee Mug -->
+              <rect x="68" y="48" width="22" height="26" rx="4" fill="#fbbf24"/>
+              <path d="M90 54 C97 54, 97 66, 90 66" fill="none" stroke="#fbbf24" stroke-width="3"/>
+              <path d="M75 43 Q77 37 75 33" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
+              <path d="M82 43 Q84 37 82 33" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
+            </g>
+            <!-- Text -->
+            <text x="138" y="56" font-size="18" font-weight="900" fill="#fde047" letter-spacing="0.5">ZERO DRESS CODE!</text>
+            <text x="138" y="84" font-size="17" font-weight="700" fill="#ffffff">Come as you are.</text>
+            <rect x="138" y="100" width="184" height="24" rx="12" fill="rgba(255,255,255,0.18)"/>
+            <text x="230" y="116" text-anchor="middle" font-size="11.5" font-weight="600" fill="#ffffff">Hoodies &amp; coffee welcome!</text>
+          </svg>
+        `
+      },
+      {
+        id: 1,
+        title: "Exam Hall Door Sign",
+        context: "Formal written rule",
+        subject: "Students",
+        placeholder: "e.g. show photo ID to enter the exam hall.",
+        correctStrength: "necessary",
+        bestPhrases: ["are required to"],
+        altPhrases: {
+          "have to": "Good! Grammatically correct, though 'are required to' best fits an official written policy."
+        },
+        modelSentence: "Students <strong>are required to</strong> show photo ID to enter the exam hall. (also: have to)",
+        teacherNote: "Use <em>be required to</em> for formal or official rules. Stress on <strong>-quired</strong>: /rɪˈkwaɪəd tə/.",
+        svg: `
+          <svg viewBox="0 0 360 155" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Exam Hall Door Sign: Official Policy, Photo ID mandatory for entry">
+            <rect x="6" y="6" width="348" height="143" rx="14" fill="#1e293b" stroke="#d97706" stroke-width="3.5"/>
+            <rect x="14" y="14" width="332" height="127" rx="9" fill="none" stroke="#f59e0b" stroke-width="1" stroke-dasharray="4 3" opacity="0.65"/>
+            <!-- ID Card Graphic -->
+            <g transform="translate(28, 34)">
+              <rect x="0" y="0" width="96" height="66" rx="8" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5"/>
+              <rect x="0" y="0" width="96" height="15" rx="7" fill="#334155"/>
+              <circle cx="24" cy="36" r="10" fill="#cbd5e1"/>
+              <path d="M11 56 C11 47, 37 47, 37 56" fill="#94a3b8"/>
+              <rect x="46" y="26" width="38" height="5" rx="2.5" fill="#475569"/>
+              <rect x="46" y="36" width="30" height="4" rx="2" fill="#94a3b8"/>
+              <rect x="46" y="45" width="24" height="4" rx="2" fill="#cbd5e1"/>
+              <!-- Official Gold Seal -->
+              <circle cx="84" cy="54" r="11" fill="#f59e0b" stroke="#ffffff" stroke-width="2"/>
+              <path d="M79 54 l3.5 3.5 l6.5 -7" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            </g>
+            <!-- Text -->
+            <rect x="142" y="28" width="132" height="22" rx="4" fill="#f59e0b"/>
+            <text x="208" y="43" text-anchor="middle" font-size="11" font-weight="800" fill="#0f172a" letter-spacing="1">OFFICIAL POLICY</text>
+            <text x="142" y="76" font-size="16" font-weight="800" fill="#ffffff">Photo ID mandatory</text>
+            <text x="142" y="98" font-size="15" font-weight="600" fill="#cbd5e1">for exam hall entry</text>
+            <text x="142" y="124" font-size="10.5" font-weight="700" fill="#fbbf24" letter-spacing="0.6">EXAMINATION BOARD &bull; ROOM 4B</text>
+          </svg>
+        `
+      }
+    ];
+
+    /* ========================================================================
+       APPLICATION STATE
+       ======================================================================== */
+    const state = {
+      viewMode: "grid",       // "grid" | "spotlight"
+      spotlightIndex: 0,      // 0..5
+      checkAnswers: false,
+      showModels: false,
+      selectedItem: null,     // { type: "strength" | "phrase", value: string } | null
+      answers: {}             // { [cardId]: { strength: string|null, phrase: string|null, text: string } }
+    };
+
+    function initAnswers() {
+      CARDS.forEach(c => {
+        state.answers[c.id] = { strength: null, phrase: null, text: "" };
+      });
+    }
+    initAnswers();
+
+    /* ========================================================================
+       DOM REFERENCES
+       ======================================================================== */
+    const elStrengthPalette = document.getElementById("strengthPalette");
+    const elWordBankPalette = document.getElementById("wordBankPalette");
+    const elCardsGrid       = document.getElementById("cardsGrid");
+    const elStrengthCount   = document.getElementById("strengthCount");
+    const elPhraseCount     = document.getElementById("phraseCount");
+    const elSelectionBanner = document.getElementById("selectionBanner");
+    const elSelectionText   = document.getElementById("selectionText");
+    const elSpotlightNav    = document.getElementById("spotlightNav");
+    const elSpotlightDots   = document.getElementById("spotlightDots");
+    const elToast           = document.getElementById("toast");
+
+    let toastTimer = null;
+    function showToast(msg) {
+      elToast.textContent = msg;
+      elToast.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => elToast.classList.remove("show"), 2200);
+    }
+
+    /* ========================================================================
+       RENDER PALETTES
+       ======================================================================== */
+    function getStrengthObj(id) {
+      return STRENGTHS.find(s => s.id === id);
+    }
+
+    function getPhraseUsageCount(phrase) {
+      return Object.values(state.answers).filter(a => a.phrase === phrase).length;
+    }
+
+    function renderPalettes() {
+      // Strength Palette
+      elStrengthPalette.innerHTML = "";
+      STRENGTHS.forEach(s => {
+        const chip = document.createElement("div");
+        chip.className = `strength-chip ${s.cls}`;
+        if (state.selectedItem && state.selectedItem.type === "strength" && state.selectedItem.value === s.id) {
+          chip.classList.add("selected");
+        }
+        chip.draggable = true;
+        chip.setAttribute("role", "button");
+        chip.setAttribute("tabindex", "0");
+        chip.innerHTML = `<span class="str-dot"></span><span>${s.label}</span>`;
+
+        chip.addEventListener("dragstart", e => {
+          e.dataTransfer.setData("text/plain", JSON.stringify({ type: "strength", value: s.id }));
+          e.dataTransfer.effectAllowed = "copy";
+          state.selectedItem = { type: "strength", value: s.id };
+          updateSelectionUI();
+        });
+
+        chip.addEventListener("click", () => toggleSelection("strength", s.id));
+        chip.addEventListener("keydown", e => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            toggleSelection("strength", s.id);
+          }
+        });
+
+        elStrengthPalette.appendChild(chip);
+      });
+
+      // Word Bank Palette
+      elWordBankPalette.innerHTML = "";
+      WORD_BANK.forEach(phrase => {
+        const count = getPhraseUsageCount(phrase);
+        const chip = document.createElement("div");
+        chip.className = "word-chip";
+        if (count > 0) chip.classList.add("is-used");
+        if (state.selectedItem && state.selectedItem.type === "phrase" && state.selectedItem.value === phrase) {
+          chip.classList.add("selected");
+        }
+        chip.draggable = true;
+        chip.setAttribute("role", "button");
+        chip.setAttribute("tabindex", "0");
+        chip.innerHTML = `<span>${phrase}</span>${count > 0 ? `<span class="usage-badge" title="Used ${count} time(s)">${count}</span>` : ""}`;
+
+        chip.addEventListener("dragstart", e => {
+          e.dataTransfer.setData("text/plain", JSON.stringify({ type: "phrase", value: phrase }));
+          e.dataTransfer.effectAllowed = "copy";
+          state.selectedItem = { type: "phrase", value: phrase };
+          updateSelectionUI();
+        });
+
+        chip.addEventListener("click", () => toggleSelection("phrase", phrase));
+        chip.addEventListener("keydown", e => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            toggleSelection("phrase", phrase);
+          }
+        });
+
+        elWordBankPalette.appendChild(chip);
+      });
+    }
+
+    function toggleSelection(type, value) {
+      if (state.selectedItem && state.selectedItem.type === type && state.selectedItem.value === value) {
+        state.selectedItem = null;
+      } else {
+        state.selectedItem = { type, value };
+      }
+      renderPalettes();
+      updateSelectionUI();
+    }
+
+    function updateSelectionUI() {
+      if (state.selectedItem) {
+        const label = state.selectedItem.type === "strength"
+          ? `Strength badge: "${getStrengthObj(state.selectedItem.value).label}" — now click any card's Strength box.`
+          : `Word Bank phrase: "${state.selectedItem.value}" — now click any card's Phrase box.`;
+        elSelectionText.textContent = label;
+        elSelectionBanner.classList.add("visible");
+      } else {
+        elSelectionBanner.classList.remove("visible");
+      }
+
+      // Highlight compatible drop zones
+      document.querySelectorAll(".drop-zone").forEach(zone => {
+        const zType = zone.dataset.zoneType;
+        if (state.selectedItem && state.selectedItem.type === zType) {
+          zone.classList.add("target-ready");
+        } else {
+          zone.classList.remove("target-ready");
+        }
+      });
+    }
+
+    /* ========================================================================
+       BUILD CARDS ONCE & UPDATE DYNAMICALLY
+       ======================================================================== */
+    function buildCards() {
+      elCardsGrid.innerHTML = "";
+      CARDS.forEach((card, idx) => {
+        const article = document.createElement("article");
+        article.className = "sign-card";
+        article.id = `card-${card.id}`;
+        article.dataset.index = idx;
+
+        article.innerHTML = `
+          <div class="card-header">
+            <div class="card-title-group">
+              <span class="sign-num">SIGN #${idx + 1}</span>
+              <h3 class="card-name">${card.title}</h3>
+            </div>
+            <span class="context-pill">${card.context}</span>
+          </div>
+
+          <div class="svg-stage">${card.svg}</div>
+
+          <div class="card-body">
+            <!-- Step 1: Strength -->
+            <div class="step-block">
+              <div class="step-label">
+                <span>Step 1 &middot; How strong is this rule?</span>
+              </div>
+              <div class="drop-zone strength-drop" data-card-id="${card.id}" data-zone-type="strength" tabindex="0" role="button" aria-label="Strength drop zone for Sign ${card.id}">
+                <span class="drop-placeholder">Drop or click a Strength badge here</span>
+              </div>
+              <div class="feedback-box" id="fb-strength-${card.id}"></div>
+            </div>
+
+            <!-- Step 2: Sentence Builder -->
+            <div class="step-block">
+              <div class="step-label">
+                <span>Step 2 &middot; Build the full rule</span>
+              </div>
+              <div class="sentence-row">
+                <span class="subject-chip">${card.subject}</span>
+                <div class="drop-zone phrase-drop" data-card-id="${card.id}" data-zone-type="phrase" tabindex="0" role="button" aria-label="Phrase drop zone for Sign ${card.id}">
+                  <span class="drop-placeholder">Drop phrase</span>
+                </div>
+                <input
+                  type="text"
+                  class="sentence-input"
+                  id="input-${card.id}"
+                  data-card-id="${card.id}"
+                  placeholder="${card.placeholder}"
+                  autocomplete="off"
+                />
+              </div>
+              <div class="trap-pill" id="trap-${card.id}"></div>
+              <div class="feedback-box" id="fb-phrase-${card.id}"></div>
+            </div>
+
+            <!-- Live Combined Sentence Preview -->
+            <div class="live-preview" id="preview-${card.id}">
+              <span class="live-preview-label">Your rule (read aloud):</span>
+              <span class="live-preview-text" id="preview-text-${card.id}"></span>
+            </div>
+
+            <!-- Model Answer & Teacher Note -->
+            <div class="model-box" id="model-${card.id}">
+              <p class="model-sentence">Model: ${card.modelSentence}</p>
+              <p class="model-note">&#128221; ${card.teacherNote}</p>
+            </div>
+          </div>
+        `;
+
+        // Wire Drop Zones
+        article.querySelectorAll(".drop-zone").forEach(zone => {
+          const cardId = Number(zone.dataset.cardId);
+          const zType  = zone.dataset.zoneType;
+
+          zone.addEventListener("dragover", e => {
+            e.preventDefault();
+            e.dataTransfer.dropEffect = "copy";
+            zone.classList.add("drag-over");
+          });
+
+          zone.addEventListener("dragleave", () => {
+            zone.classList.remove("drag-over");
+          });
+
+          zone.addEventListener("drop", e => {
+            e.preventDefault();
+            zone.classList.remove("drag-over");
+            try {
+              const payload = JSON.parse(e.dataTransfer.getData("text/plain"));
+              if (payload.type === zType) {
+                placeItem(cardId, zType, payload.value);
+              } else {
+                showToast(zType === "strength"
+                  ? "Drop a Strength badge in Step 1!"
+                  : "Drop a Word Bank phrase in Step 2!");
+              }
+            } catch (_) {}
+          });
+
+          zone.addEventListener("click", e => {
+            // If clicking a placed chip's remove area, remove it
+            if (e.target.closest(".placed-chip")) {
+              removeItem(cardId, zType);
+              return;
+            }
+            // Otherwise place currently selected item if compatible
+            if (state.selectedItem) {
+              if (state.selectedItem.type === zType) {
+                placeItem(cardId, zType, state.selectedItem.value);
+              } else {
+                showToast(zType === "strength"
+                  ? "Select a Strength badge for Step 1."
+                  : "Select a Word Bank phrase for Step 2.");
+              }
+            }
+          });
+        });
+        // Wire Text Input (preserve any existing typed text across shuffles)
+        const input = article.querySelector(`#input-${card.id}`);
+        input.value = state.answers[card.id].text || "";
+        input.addEventListener("input", e => {
+          state.answers[card.id].text = e.target.value;
+          updateCardUI(card.id);
+        });
+
+        elCardsGrid.appendChild(article);
+      });
+    }
+
+    function placeItem(cardId, type, value) {
+      state.answers[cardId][type] = value;
+      state.selectedItem = null;
+      renderPalettes();
+      updateSelectionUI();
+      updateCardUI(cardId);
+      updateProgress();
+      updateSpotlightDots();
+    }
+
+    function removeItem(cardId, type) {
+      state.answers[cardId][type] = null;
+      renderPalettes();
+      updateCardUI(cardId);
+      updateProgress();
+      updateSpotlightDots();
+    }
+
+    /* ========================================================================
+       UPDATE SINGLE CARD UI (DROPS, PREVIEW, GRADING, TRAPS, MODEL)
+       ======================================================================== */
+    function updateCardUI(cardId) {
+      const card = CARDS.find(c => c.id === cardId);
+      const ans  = state.answers[cardId];
+      const cardEl = document.getElementById(`card-${cardId}`);
+
+      const strZone = cardEl.querySelector(".strength-drop");
+      const phrZone = cardEl.querySelector(".phrase-drop");
+      const fbStr   = document.getElementById(`fb-strength-${cardId}`);
+      const fbPhr   = document.getElementById(`fb-phrase-${cardId}`);
+      const trapEl  = document.getElementById(`trap-${cardId}`);
+      const prevEl  = document.getElementById(`preview-${cardId}`);
+      const prevTxt = document.getElementById(`preview-text-${cardId}`);
+      const modelEl = document.getElementById(`model-${cardId}`);
+
+      // 1. Render Strength Drop Zone
+      strZone.classList.remove("filled", "grade-ok", "grade-warn", "grade-err");
+      if (ans.strength) {
+        const sObj = getStrengthObj(ans.strength);
+        strZone.classList.add("filled");
+        strZone.innerHTML = `
+          <span class="placed-chip ${sObj.cls}" title="Click to remove">
+            <span class="str-dot"></span>
+            <span>${sObj.label}</span>
+            <span class="remove-x">&times;</span>
+          </span>
+        `;
+      } else {
+        strZone.innerHTML = `<span class="drop-placeholder">Drop or click a Strength badge here</span>`;
+      }
+
+      // 2. Render Phrase Drop Zone
+      phrZone.classList.remove("filled", "grade-ok", "grade-warn", "grade-err");
+      if (ans.phrase) {
+        phrZone.classList.add("filled");
+        phrZone.innerHTML = `
+          <span class="placed-chip phrase-placed" title="Click to remove">
+            <span>${ans.phrase}</span>
+            <span class="remove-x">&times;</span>
+          </span>
+        `;
+      } else {
+        phrZone.innerHTML = `<span class="drop-placeholder">Drop phrase</span>`;
+      }
+
+      // 3. Live Combined Sentence Preview
+      const trimmedText = ans.text.trim();
+      if (ans.phrase || trimmedText) {
+        const phrDisplay = ans.phrase ? `<strong>${ans.phrase}</strong>` : `<em>[choose phrase]</em>`;
+        const txtDisplay = trimmedText ? escapeHtml(trimmedText) : `<em>...</em>`;
+        prevTxt.innerHTML = `${card.subject} ${phrDisplay} ${txtDisplay}`;
+        prevEl.classList.add("visible");
+      } else {
+        prevEl.classList.remove("visible");
+      }
+
+      // 4. Grading & Grammar Trap Detector (when Check Answers is ON)
+      fbStr.className = "feedback-box";
+      fbPhr.className = "feedback-box";
+      trapEl.className = "trap-pill";
+      trapEl.innerHTML = "";
+
+      if (state.checkAnswers) {
+        // Strength check
+        if (ans.strength) {
+          if (ans.strength === card.correctStrength) {
+            strZone.classList.add("grade-ok");
+            fbStr.classList.add("visible", "feedback-ok");
+            fbStr.textContent = "Spot on! That matches the sign's meaning.";
+          } else {
+            strZone.classList.add("grade-err");
+            fbStr.classList.add("visible", "feedback-err");
+            fbStr.textContent = "Not quite — check the sign's tone and context cue again.";
+          }
+        }
+
+        // Phrase check
+        if (ans.phrase) {
+          if (card.bestPhrases.includes(ans.phrase)) {
+            phrZone.classList.add("grade-ok");
+            fbPhr.classList.add("visible", "feedback-ok");
+            fbPhr.textContent = "Great choice! Natural and accurate for this context.";
+          } else if (card.altPhrases && card.altPhrases[ans.phrase]) {
+            phrZone.classList.add("grade-warn");
+            fbPhr.classList.add("visible", "feedback-warn");
+            fbPhr.textContent = card.altPhrases[ans.phrase];
+          } else {
+            phrZone.classList.add("grade-err");
+            fbPhr.classList.add("visible", "feedback-err");
+            fbPhr.textContent = "Check the meaning or register — try another phrase from the Word Bank.";
+          }
+        }
+
+        // Smart Grammar Trap Detector
+        const trapMessages = [];
+        if (ans.phrase && /^to\s+/i.test(trimmedText)) {
+          if (ans.phrase === "needn't" || ans.phrase === "mustn't") {
+            trapMessages.push(`Watch out! No 'to' after <strong>${ans.phrase}</strong> &mdash; use the bare verb directly.`);
+          } else if (ans.phrase.endsWith(" to")) {
+            trapMessages.push(`Heads up: 'to' is already in the phrase chip (<strong>${ans.phrase}</strong>)!`);
+          }
+        }
+        // Classic B1+ mix-up: mustn't (forbidden) vs needn't / aren't required to (optional)
+        if (card.correctStrength === "forbid" && (ans.phrase === "needn't" || ans.phrase === "aren't required to")) {
+          trapMessages.push(`Mix-up alert! <strong>${ans.phrase}</strong> means it's optional (up to you), NOT forbidden.`);
+        } else if (card.correctStrength === "optional" && ans.phrase === "mustn't") {
+          trapMessages.push(`Mix-up alert! <strong>mustn't</strong> means strictly forbidden (Do NOT do it!), NOT optional.`);
+        }
+
+        if (trapMessages.length > 0) {
+          trapEl.classList.add("visible");
+          trapEl.innerHTML = `<span>&#9888;&#65039;</span><span>${trapMessages.join(" ")}</span>`;
+        }
+      }
+
+      // 5. Model Answer Toggle
+      if (state.showModels) {
+        modelEl.classList.add("visible");
+      } else {
+        modelEl.classList.remove("visible");
+      }
+    }
+
+    function updateAllCards() {
+      CARDS.forEach(c => updateCardUI(c.id));
+    }
+
+    function updateProgress() {
+      const sCount = Object.values(state.answers).filter(a => a.strength !== null).length;
+      const pCount = Object.values(state.answers).filter(a => a.phrase !== null).length;
+      elStrengthCount.textContent = `${sCount}/6`;
+      elPhraseCount.textContent   = `${pCount}/6`;
+    }
+
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    /* ========================================================================
+       VIEW MODE (GRID vs SPOTLIGHT)
+       ======================================================================== */
+    function updateViewMode() {
+      const isSpot = state.viewMode === "spotlight";
+      elCardsGrid.classList.toggle("spotlight-mode", isSpot);
+      elSpotlightNav.classList.toggle("visible", isSpot);
+
+      document.getElementById("btnGridView").classList.toggle("active", !isSpot);
+      document.getElementById("btnSpotlightView").classList.toggle("active", isSpot);
+
+      CARDS.forEach((c, idx) => {
+        const el = document.getElementById(`card-${c.id}`);
+        el.classList.toggle("hidden-spotlight", isSpot && idx !== state.spotlightIndex);
+      });
+
+      document.getElementById("btnPrevCard").disabled = state.spotlightIndex === 0;
+      document.getElementById("btnNextCard").disabled = state.spotlightIndex === CARDS.length - 1;
+      updateSpotlightDots();
+    }
+
+    function updateSpotlightDots() {
+      elSpotlightDots.innerHTML = "";
+      CARDS.forEach((c, idx) => {
+        const dot = document.createElement("button");
+        dot.type = "button";
+        dot.className = "spot-dot";
+        dot.textContent = idx + 1;
+        dot.title = `Go to Sign #${idx + 1}`;
+        if (idx === state.spotlightIndex) dot.classList.add("active");
+        const ans = state.answers[c.id];
+        if (ans.strength && ans.phrase) dot.classList.add("done");
+        dot.addEventListener("click", () => {
+          state.spotlightIndex = idx;
+          updateViewMode();
+        });
+        elSpotlightDots.appendChild(dot);
+      });
+    }
+
+    function shuffleArray(arr) {
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+    }
+
+    /* ========================================================================
+       EVENT LISTENERS FOR TOOLBAR & CONTROLS
+       ======================================================================== */
+    document.getElementById("btnGridView").addEventListener("click", () => {
+      state.viewMode = "grid";
+      updateViewMode();
+    });
+
+    document.getElementById("btnSpotlightView").addEventListener("click", () => {
+      state.viewMode = "spotlight";
+      updateViewMode();
+    });
+
+    document.getElementById("btnPrevCard").addEventListener("click", () => {
+      if (state.spotlightIndex > 0) {
+        state.spotlightIndex--;
+        updateViewMode();
+      }
+    });
+
+    document.getElementById("btnNextCard").addEventListener("click", () => {
+      if (state.spotlightIndex < CARDS.length - 1) {
+        state.spotlightIndex++;
+        updateViewMode();
+      }
+    });
+
+    document.getElementById("toggleCheck").addEventListener("change", e => {
+      state.checkAnswers = e.target.checked;
+      updateAllCards();
+      showToast(state.checkAnswers ? "Answer checking ON" : "Answer checking OFF");
+    });
+
+    document.getElementById("toggleModels").addEventListener("change", e => {
+      state.showModels = e.target.checked;
+      updateAllCards();
+    });
+
+    document.getElementById("btnClearSelection").addEventListener("click", () => {
+      state.selectedItem = null;
+      renderPalettes();
+      updateSelectionUI();
+    });
+
+    document.getElementById("btnShuffle").addEventListener("click", () => {
+      shuffleArray(STRENGTHS);
+      shuffleArray(WORD_BANK);
+      shuffleArray(CARDS);
+      state.selectedItem = null;
+      buildCards();
+      renderPalettes();
+      updateSelectionUI();
+      updateAllCards();
+      updateViewMode();
+      showToast("Shuffled signs, strengths & word bank!");
+    });
+
+    document.getElementById("btnReset").addEventListener("click", () => {
+      initAnswers();
+      state.selectedItem = null;
+      state.checkAnswers = false;
+      state.showModels = false;
+      document.getElementById("toggleCheck").checked = false;
+      document.getElementById("toggleModels").checked = false;
+      CARDS.forEach(c => {
+        const inp = document.getElementById(`input-${c.id}`);
+        if (inp) inp.value = "";
+      });
+      renderPalettes();
+      updateSelectionUI();
+      updateAllCards();
+      updateProgress();
+      updateSpotlightDots();
+      showToast("All cards cleared!");
+    });
+
+    document.getElementById("btnToggleHowto").addEventListener("click", () => {
+      const body = document.getElementById("howtoBody");
+      const chev = document.getElementById("howtoChevron");
+      const btn  = document.getElementById("btnToggleHowto");
+      const isHidden = body.classList.toggle("hidden");
+      chev.innerHTML = isHidden ? "Show &#9660;" : "Hide &#9650;";
+      btn.setAttribute("aria-expanded", String(!isHidden));
+    });
+
+    /* ========================================================================
+       INITIALIZE APP
+       ======================================================================== */
+    buildCards();
+    renderPalettes();
+    updateProgress();
+    updateViewMode();
+  </script>
+</body>
+</html>
